@@ -45,3 +45,41 @@ a {
   color: #ffffff;
   background: #0B6B3A;
 }
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .exam-quote-print-area,
+  .exam-quote-print-area * {
+    visibility: visible;
+  }
+
+  .exam-quote-print-area {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  .exam-quote-block {
+    break-inside: avoid;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}

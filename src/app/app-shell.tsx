@@ -56,6 +56,7 @@ const navigationGroups: NavigationGroup[] = [
       { to: '/pricing/catalog', label: 'Catálogo Efetiva', icon: LibraryBig },
       { to: '/crm', label: 'CRM', icon: ContactRound, end: true },
       { to: '/crm/clients', label: 'Clientes', icon: UsersRound },
+      { to: '/comercial/orcamentos-exames', label: 'Orçamentos de Exames', icon: FileText },
     ],
   },
   {

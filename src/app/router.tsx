@@ -20,6 +20,12 @@ const CrmPage = lazy(() => import('@/features/crm/pages/crm-page'))
 const ClientsPage = lazy(() => import('@/features/crm/pages/clients-page'))
 const ClientFormPage = lazy(() => import('@/features/crm/pages/client-form-page'))
 const ClientDetailPage = lazy(() => import('@/features/crm/pages/client-detail-page'))
+const ExamQuotesPage = lazy(() => import('@/features/exam-quotes/pages/exam-quotes-page'))
+const ExamQuoteEditorPage = lazy(() => import('@/features/exam-quotes/pages/exam-quote-editor-page'))
+const ExamQuotePreviewPage = lazy(() => import('@/features/exam-quotes/pages/exam-quote-preview-page'))
+const ExamQuoteHistoryPage = lazy(() => import('@/features/exam-quotes/pages/exam-quote-history-page'))
+const ExamCatalogPage = lazy(() => import('@/features/exam-quotes/pages/exam-catalog-page'))
+const ExamQuoteSettingsPage = lazy(() => import('@/features/exam-quotes/pages/exam-quote-settings-page'))
 const FinancePage = lazy(() => import('@/features/finance/pages/finance-page'))
 const FinanceDashboardPage = lazy(() => import('@/features/finance/pages/finance-dashboard-page'))
 const ChartAccountsPage = lazy(() => import('@/features/finance/pages/chart-accounts-page'))
@@ -72,6 +78,13 @@ export const router = createBrowserRouter([
           { path: 'crm/clients/new', element: pending(<ClientFormPage />) },
           { path: 'crm/clients/:clientId', element: pending(<ClientDetailPage />) },
           { path: 'crm/clients/:clientId/edit', element: pending(<ClientFormPage />) },
+          { path: 'comercial/orcamentos-exames', element: pending(<ExamQuotesPage />) },
+          { path: 'comercial/orcamentos-exames/novo', element: pending(<ExamQuoteEditorPage />) },
+          { path: 'comercial/orcamentos-exames/catalogo', element: pending(<ExamCatalogPage />) },
+          { path: 'comercial/orcamentos-exames/configuracoes', element: pending(<ExamQuoteSettingsPage />) },
+          { path: 'comercial/orcamentos-exames/:quoteId', element: pending(<ExamQuoteEditorPage />) },
+          { path: 'comercial/orcamentos-exames/:quoteId/previa', element: pending(<ExamQuotePreviewPage />) },
+          { path: 'comercial/orcamentos-exames/:quoteId/historico', element: pending(<ExamQuoteHistoryPage />) },
           { path: 'connect', element: <Navigate to="/" replace /> },
           { path: 'connect/:organizationId', element: <Navigate to="/" replace /> },
           { path: 'finance', element: pending(<FinanceDashboardPage />) },
