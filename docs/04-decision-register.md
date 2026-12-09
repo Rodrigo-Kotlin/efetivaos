@@ -1551,3 +1551,46 @@ permanecem intactos por decisão explícita do proprietário.
 verificador de fronteira com sete testes e duas regras de ignore. Explicação do
 chunk principal: não é regressão; é reagrupamento de módulos TanStack Query que
 deixaram de ter chunk compartilhado, com fecho estático inicial menor. Relatório 51.
+
+---
+
+## DEC-080 — Orçamentos de Exames como módulo próprio, com repositório local e migration preparada
+
+**Data:** 2026-12-09
+**Status:** FECHADA localmente; publicação não autorizada.
+
+**Contexto:** A Efetiva SST precisa emitir orçamentos de exames ocupacionais com
+duas modalidades comerciais: tabela de preços unitários sem quantidades (MODO A)
+e itens com quantidade, valor unitário, subtotal e total geral (MODO B). O
+documento exige identidade visual Efetiva, catálogo editável, programas SST,
+condições comerciais, histórico de revisões e PDF A4 com prévia antes do
+download. Já existiam `pricing/quotations` (cotações de custo de fornecedor no
+Motor de Preços) e contratos no CRM que apenas anexam PDFs; nenhum dos dois
+atende ao documento comercial de exames.
+
+**Decisão:** (1) Criar o namespace `/comercial/orcamentos-exames`, sob Comercial,
+sem reutilizar `pricing/quotations` nem o fluxo de contratos do CRM. (2) O
+catálogo de exames é próprio e independente do Catálogo Efetiva do Motor de
+Preços; preço de exame clínico não é preço de custo nem recebe acréscimo do
+Motor. (3) Nesta fase, a persistência é um repositório de demonstração em
+`localStorage` atrás da mesma camada de domínio, com a migration
+`supabase/migrations/20261209000100_create_exam_quotes.sql` preparada e **não
+aplicada**. (4) A numeração sequencial é duplicada-safe no navegador por Web
+Locks + contador local; o desenho de produção usa RPC transacional
+`next_exam_quote_number()`/`next_exam_quote_sequence()`. (5) Orçamentos emitidos
+guardam snapshot comercial (itens, preços, programas e condições); revisar cria
+versão e histórico sem alterar o documento anterior. (6) Aritmética monetária em
+centavos inteiros, com formatação pt-BR, sem `float`. (7) O PDF A4 usa cabeçalho e
+rodapé por página, numeração `Página X de Y`, quebra automática de tabelas, texto
+selecionável e página de imagens institucionais **desativada** até que imagens
+oficiais sejam cadastradas. (8) Não há envio automático por WhatsApp nesta fase.
+
+**Motivo:** Separar o escopo comercial de exames do Motor de Preços e do CRM,
+evitar duplicação de mecanismos existentes e permitir revisão visual e funcional
+sem tocar dados produtivos.
+
+**Impacto:** Novo módulo frontend, migration não aplicada e testes próprios. Sem
+alteração em Financeiro, EfetivaConnect, dados reais, Supabase remoto, push ou
+deploy. Riscos residuais: o modo demo não é multiusuário; a numeração autoritativa
+em servidor depende de aplicar a migration; preços e prazos do seed são exemplos
+sujeitos a revisão administrativa.

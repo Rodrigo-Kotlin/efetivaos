@@ -1064,3 +1064,24 @@ explícita. Manifesto, comparação de bundle, riscos residuais e plano de
 publicação/reversão em `docs/51-efetivaos-cleanup-04-final-review.md`; decisão
 ADR-CLEANUP-04. Não publicar automaticamente.
 
+## EFETIVAOS-ORCAMENTOS-EXAMES-01 — módulo local de orçamentos de exames
+
+**Gate executado em 2026-12-09:** worktree isolado a partir de `origin/main`,
+sem alterar o workspace original. Entrega local do módulo Comercial de orçamentos
+de exames: lista, criação, edição, duplicação, catálogo editável, configurações
+institucionais, histórico de revisões, prévia HTML e PDF A4 assinado pela
+identidade Efetiva SST. Suporta MODO A (tabela unitária, sem quantidades/total) e
+MODO B (quantidade, unitário, subtotal, total geral), programas SST opcionais e
+condições comerciais editáveis.
+
+**Persistência:** repositório de demonstração em `localStorage` por trás da mesma
+camada de domínio; migration `20261209000100_create_exam_quotes.sql` preparada e
+não aplicada. Não há acesso ao Supabase remoto, SQL executado, push ou deploy.
+
+**Pendências explícitas:** aplicar a migration em gate próprio antes do modo
+servidor; revisar preços/prazos de exemplo do seed; cadastrar imagens
+institucionais oficiais antes de habilitar a página de fotos; validar RLS com
+Admin e Equipe após o banco existir. Relatório em
+`docs/62-orcamentos-exames-01.md`; decisão DEC-080. Não iniciar a publicação
+automaticamente.
+

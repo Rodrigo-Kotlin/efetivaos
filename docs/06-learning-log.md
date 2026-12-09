@@ -1062,3 +1062,27 @@ aumenta a cobertura em vez de removê-la.
 
 **Aplicação:** Relatório 51 mede fecho estático, fecho transitivo e total, e
 justifica o crescimento do chunk principal sem alterar estratégia de chunking.
+
+### LL-ORC-01 — Orçamento de exames não é cotação de custo nem contrato
+
+**Data:** 2026-12-09.
+
+**Aprendizado:** (1) Reutilizar `pricing/quotations` teria acoplado o documento
+comercial ao fluxo de custo/aprovação do Motor de Preços, e reutilizar contratos
+do CRM trataria o orçamento como anexo, não como documento versionado. Um módulo
+próprio com catálogo próprio evita misturar preço clínico com custo de fornecedor.
+(2) Snapshot comercial é requisito de integridade: editar o catálogo depois não
+pode reescrever um orçamento emitido. Gravar itens e condições no documento e
+criar revisão explícita preserva o histórico sem depender do catálogo atual.
+(3) Numeração sequencial no navegador é apenas demonstração; Web Locks reduzem
+duplicidade na mesma aba/origem, mas a autoridade de produção precisa ser uma RPC
+transacional no banco. (4) O PDF deve ter páginas dirigidas pelo conteúdo: forçar
+três páginas produz documento falso e frágil. A revisão visual comprovou 2 páginas
+para MODO B, 1 para MODO A curto e 4 para 55 itens, com cabeçalho/rodapé e
+`Página X de Y` em todas. (5) Sem rasterizador de PDF no ambiente, a inspeção por
+texto, coordenadas e contagem de páginas do `pdfjs-dist` é uma verificação útil,
+mas não substitui revisão visual humana do arquivo final.
+
+**Aplicação:** Módulo `src/features/exam-quotes`, migration preparada, testes de
+cálculo/numeração/schema/repositório/PDF/prévia. O modo demo está rotulado na
+interface; a troca para servidor exige aplicar a migration e validar RLS.
