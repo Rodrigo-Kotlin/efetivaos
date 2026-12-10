@@ -1,0 +1,122 @@
+[
+  {
+    "file": "01-poucos-exames-tabela-unitaria.pdf",
+    "pages": 1,
+    "checks": [
+      {
+        "page": 1,
+        "png": "01-poucos-exames-tabela-unitaria-p1.png",
+        "textBoxes": 66,
+        "overlaps": [],
+        "overflow": []
+      }
+    ]
+  },
+  {
+    "file": "02-orcamento-quantitativo-com-programas.pdf",
+    "pages": 2,
+    "checks": [
+      {
+        "page": 1,
+        "png": "02-orcamento-quantitativo-com-programas-p1.png",
+        "textBoxes": 84,
+        "overlaps": [],
+        "overflow": []
+      },
+      {
+        "page": 2,
+        "png": "02-orcamento-quantitativo-com-programas-p2.png",
+        "textBoxes": 41,
+        "overlaps": [],
+        "overflow": []
+      }
+    ]
+  },
+  {
+    "file": "03-programas-sst.pdf",
+    "pages": 2,
+    "checks": [
+      {
+        "page": 1,
+        "png": "03-programas-sst-p1.png",
+        "textBoxes": 61,
+        "overlaps": [],
+        "overflow": []
+      },
+      {
+        "page": 2,
+        "png": "03-programas-sst-p2.png",
+        "textBoxes": 18,
+        "overlaps": [],
+        "overflow": []
+      }
+    ]
+  },
+  {
+    "file": "04-tabela-completa.pdf",
+    "pages": 1,
+    "checks": [
+      {
+        "page": 1,
+        "png": "04-tabela-completa-p1.png",
+        "textBoxes": 49,
+        "overlaps": [],
+        "overflow": []
+      }
+    ]
+  },
+  {
+    "file": "05-lista-longa-multipagina.pdf",
+    "pages": 4,
+    "checks": [
+      {
+        "page": 1,
+        "png": "05-lista-longa-multipagina-p1.png",
+        "textBoxes": 104,
+        "overlaps": [],
+        "overflow": []
+      },
+      {
+        "page": 2,
+        "png": "05-lista-longa-multipagina-p2.png",
+        "textBoxes": 122,
+        "overlaps": [],
+        "overflow": []
+      },
+      {
+        "page": 3,
+        "png": "05-lista-longa-multipagina-p3.png",
+        "textBoxes": 77,
+        "overlaps": [],
+        "overflow": []
+      },
+      {
+        "page": 4,
+        "png": "05-lista-longa-multipagina-p4.png",
+        "textBoxes": 18,
+        "overlaps": [],
+        "overflow": []
+      }
+    ]
+  },
+  {
+    "file": "06-fluxo-comercial-baixado.pdf",
+    "pages": 2,
+    "checks": [
+      {
+        "page": 1,
+        "png": "06-fluxo-comercial-baixado-p1.png",
+        "textBoxes": 59,
+        "overlaps": [],
+        "overflow": []
+      },
+      {
+        "page": 2,
+        "png": "06-fluxo-comercial-baixado-p2.png",
+        "textBoxes": 14,
+        "overlaps": [],
+        "overflow": []
+      }
+    ]
+  }
+]

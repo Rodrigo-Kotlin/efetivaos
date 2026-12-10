@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-10T16:50:51.630Z",
+  "expectedName": "ORCAMENTO-EXAMES-ORC-EX-2026-0003-CLINICA-EXEMPLO-GAMA.pdf",
+  "manifest": [
+    {
+      "file": "01-poucos-exames-tabela-unitaria.pdf",
+      "pages": 1,
+      "note": "MODO A, poucos exames",
+      "number": "ORC-EX-2026-0002"
+    },
+    {
+      "file": "02-orcamento-quantitativo-com-programas.pdf",
+      "pages": 2,
+      "note": "MODO B, quantitativo + programas SST",
+      "number": "ORC-EX-2026-0003"
+    },
+    {
+      "file": "03-programas-sst.pdf",
+      "pages": 2,
+      "note": "MODO B, programas SST",
+      "number": "ORC-EX-2026-0001"
+    },
+    {
+      "file": "04-tabela-completa.pdf",
+      "pages": 1,
+      "note": "MODO A, tabela completa",
+      "number": "ORC-EX-2026-0005"
+    },
+    {
+      "file": "05-lista-longa-multipagina.pdf",
+      "pages": 4,
+      "note": "58 itens, várias páginas",
+      "number": "ORC-LONGO-2026-0001"
+    }
+  ]
+}
