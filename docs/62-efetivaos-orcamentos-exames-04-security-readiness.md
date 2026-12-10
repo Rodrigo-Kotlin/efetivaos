@@ -1,37 +1,36 @@
-# EFETIVAOS-ORCAMENTOS-EXAMES-04 — Preparação de segurança do banco
+# EFETIVAOS-ORCAMENTOS-EXAMES-04 — Security readiness
 
-Data: 2026-12-10  
-Worktree: `D:\PWA PROJETOS\efetivaos-orcamentos-exames`  
-Branch: `feat/orcamentos-exames-01`  
-HEAD: `a90acfbb2b1c01c9bd1ff10c0a6229b0f65bf984`
+## ETAPA 04 — STATUS
 
-## Resultado
+`BLOCKED`
+
+O pacote está preparado para homologação real, mas nenhum SQL remoto foi executado.
+O projeto isolado está ativo; falta autorização explícita para operações mutantes
+nesse project ref.
+
+## Flags obrigatórias
 
 ```text
 EFETIVAOS_ORCAMENTOS_EXAMES_04 = BLOCKED
 
 SUPABASE_PRODUCTION_IDENTIFIED = YES
-SUPABASE_PRODUCTION_PROJECT_REF = bxviuzluxcijbqqbpyzb
-SUPABASE_PRODUCTION_PROJECT_NAME = efetivaos
-ISOLATED_DATABASE_AVAILABLE = NO
+ISOLATED_DATABASE_AVAILABLE = YES
 ISOLATED_DATABASE_AUTHORIZED = NO
 
-MIGRATION_STATIC_REVIEW = PASS
+MIGRATION_STATIC_REVIEW = REVIEW
 RLS_RUNTIME_TESTS = NOT_EXECUTED
 RPC_SECURITY = PASS
 SERVER_NUMBERING = PASS
 SNAPSHOT_INTEGRITY = PASS
 
 SUPABASE_REPOSITORY = PASS
-PRODUCTION_AUDIT_FINDINGS = 3 pacotes: 2 high, 1 moderate
+PRODUCTION_AUDIT_FINDINGS = 3 (2 high, 1 moderate)
 NEW_SECURITY_VULNERABILITIES = NO
 
 PDF_REFERENCE_COMPARISON = PASS
 TYPECHECK = PASS
 BUILD = PASS
-TESTS = 51/51 direcionados PASS
-LINT_SCOPE = PASS
-IMPORT_BOUNDARIES = PASS
+TESTS = 51/51 direcionados; executados nesta etapa
 
 DATABASE_CHANGES = NO
 PRODUCTION_DATABASE_CHANGES = NO
@@ -43,222 +42,188 @@ READY_FOR_ISOLATED_DATABASE_EXECUTION = YES
 READY_FOR_PRODUCTION = NO
 ```
 
-`BLOCKED` significa bloqueado somente para a execução real da migration e dos
-testes mutantes: não foi encontrado um projeto independente, descartável e
-previamente autorizado. Nenhum SQL foi executado.
+## 1. Ambiente e integridade do repositório
 
-## 1. Verificação Git e ambiente
-
-- Worktree correto confirmado.
-- Branch atual: `feat/orcamentos-exames-01`.
-- HEAD local: `a90acfbb2b1c01c9bd1ff10c0a6229b0f65bf984`.
+- Worktree: `D:\PWA PROJETOS\efetivaos-orcamentos-exames`.
+- Branch: `feat/orcamentos-exames-01`.
+- HEAD local: `a90acfbb2b1c01c9bd1ff10c0a6229b0f65bf984`
+  (`a90acfb`).
 - `origin/main`: `4b61d82727cbbcec91876f46513bd9c5b6861ecd`.
-- A branch contém oito commits locais após `origin/main`; não houve divergência
-  de terceiros nem integração automática.
-- Working tree estava limpo antes da criação deste relatório.
-- A migration alvo e `supabase/tests/exam_quotes_security.sql` existem.
-- O workspace original `D:\PWA PROJETOS\efetivaos` não foi modificado.
+- Divergência: local está 9 commits à frente de `origin/main`; não existe branch
+  remota `feat/orcamentos-exames-01` observada no `ls-remote`.
+- Working tree estava limpo antes deste relatório.
+- `git fsck --full` não encontrou objetos corrompidos; apenas objetos dangling
+  históricos, sem alteração nos refs ativos.
+- Migration candidata:
+  `supabase/migrations/20261209000100_create_exam_quotes.sql`.
+- Suíte SQL:
+  `supabase/tests/exam_quotes_security.sql`.
 
-## 2. Identificação do Supabase
+## 2. Identificação dos projetos Supabase
 
-Os registros operacionais do EfetivaOS identificam o projeto
-`bxviuzluxcijbqqbpyzb` (`efetivaos`). Embora documentos históricos o chamem de
-DEV, ele contém o histórico operacional/financeiro do sistema e, para esta
-etapa, foi tratado expressamente como **PRODUCTION**, nunca como ambiente
-descartável.
+O inventário foi obtido por `supabase projects list --output json`, sem SQL,
+migration, alteração de configuração ou criação de projeto.
 
-Os refs `xktbqykxmfuuzepfnjns` encontrados no repositório pertencem a fixtures
-isoladas de etapas anteriores e não constituem autorização para executar esta
-migration. Não há evidência de um projeto independente autorizado para
-homologação dos Orçamentos de Exames.
+### Produção
 
-Plano para criar homologação, sem execução automática:
+```text
+project ref: bxviuzluxcijbqqbpyzb
+name: efetivaos
+status: ACTIVE_HEALTHY
+database engine: PostgreSQL 17
+region: sa-east-1
+frontend associado: https://efetivaos.pages.dev
+```
 
-1. criar um projeto Supabase separado, com ref próprio e finalidade
-   `EFETIVAOS_HML_EXAM_QUOTES`;
-2. registrar formalmente owner, ref, região, retenção e autorização mutante;
-3. aplicar as migrations versionadas desde o início, sem dados de produção;
-4. criar usuários sintéticos Admin, Equipe e outsider;
-5. executar o script de segurança em transação com rollback;
-6. executar os dois cenários concorrentes em sessões independentes;
-7. validar ACL, RLS, RPCs, snapshots e ausência de fixtures persistentes;
-8. somente após evidência verde avaliar um gate separado de produção.
+Este projeto é tratado expressamente como **PRODUCTION**. Nenhuma operação foi
+executada nele.
 
-Não criar o projeto, não copiar dados e não executar SQL fazem parte deste
-resultado.
+### Homologação isolada
+
+```text
+project ref: xktbqykxmfuuzepfnjns
+name: efetivaos-homologacao
+status: ACTIVE_HEALTHY
+database engine: PostgreSQL 17
+region: sa-east-1
+```
+
+O projeto é independente da produção e adequado como alvo técnico da
+homologação. Contudo, não há nesta execução uma autorização específica
+registrada para criar fixtures, aplicar a migration ou executar testes mutantes.
+Por isso o bloqueio é procedimental, não de disponibilidade.
 
 ## 3. Revisão estática da migration
 
-Arquivo revisado:
+### Resultado positivo
 
-`supabase/migrations/20261209000100_create_exam_quotes.sql`
+- Dependências explícitas e compatíveis com migrations anteriores:
+  `profiles`, `clients`, `auth.users`, `is_internal_user()`,
+  `is_admin()` e `set_audit_fields()`.
+- FKs, `ON DELETE` e índices definidos para catálogo, orçamento, itens,
+  programas, revisões e contador.
+- Número gerado no servidor por contador transacional com `ON CONFLICT DO UPDATE`
+  e constraints únicas para sequência e número.
+- RPCs de escrita usam `SECURITY DEFINER`, `set search_path = ''` e checagem de
+  usuário interno.
+- `EXECUTE` público revogado; apenas `authenticated` recebe execução das RPCs
+  oficiais.
+- Tabelas sensíveis usam RLS e `FORCE ROW LEVEL SECURITY`.
+- Escrita direta de orçamento, filhos e histórico é bloqueada por ACL e guards.
+- Propostas aprovadas, rejeitadas e canceladas não aceitam edição comercial;
+  duplicação cria novo rascunho com nova numeração.
+- Revisão de proposta emitida exige motivo e grava snapshot anterior na mesma
+  RPC transacional.
+- Não foram encontrados `current_setting`, `set_config` nem os GUCs de bypass
+  removidos na migration.
+- Catálogo é editável por usuário interno; configurações e imagens exigem Admin.
 
-### Dependências e modelo
+### Pontos que exigem confirmação runtime
 
-- Depende das estruturas existentes de `auth.users`, `profiles`,
-  `public.clients`, `is_internal_user()`, `is_admin()` e `set_audit_fields()`.
-- Cria enums, catálogo, configurações singleton, contador, orçamentos, itens,
-  programas e revisões.
-- FKs de clientes usam `ON DELETE SET NULL`; filhos do orçamento usam
-  `ON DELETE CASCADE`; referências a usuários usam `ON DELETE SET NULL`.
-- Há constraints de faixa para preços, quantidades, descontos, validade, datas,
-  códigos, versões e padrão numérico.
-- Há índices de listagem, cliente, itens, programas, revisões e unicidade de
-  número/sequência.
+1. Policies das tabelas de orçamento usam `TO public` para permitir que o owner
+   das RPCs atravesse `FORCE RLS`; a proteção efetiva depende da combinação ACL +
+   `is_internal_user()`. Isso deve ser confirmado com roles reais.
+2. O owner efetivo das funções SECURITY DEFINER e o comportamento de
+   `FORCE RLS` precisam ser validados no projeto HML.
+3. A suíte de concorrência deve confirmar duas transações simultâneas para
+   numeração e revisão com `expected_version`.
 
-### RLS, ACL e funções
+Por esses pontos, a classificação é `REVIEW`, não aprovação de produção.
 
-- Tabelas sensíveis habilitam e forçam RLS.
-- Cliente autenticado recebe somente `SELECT` nas tabelas de orçamento,
-  itens, programas e revisões.
-- Escrita oficial ocorre por RPCs `SECURITY DEFINER` com autorização
-  `is_internal_user()`.
-- RPCs expostas ao cliente são somente `submit_exam_quote`,
-  `delete_exam_quote_draft` e `duplicate_exam_quote`, com `EXECUTE` para
-  `authenticated`.
-- Funções auxiliares e trigger de numeração têm `EXECUTE` revogado.
-- Funções privilegiadas usam `set search_path = ''` e referências qualificadas.
-- Não foi encontrado `current_setting`, `set_config` ou GUC de bypass na
-  migration. O motivo da revisão é parâmetro controlado pela RPC, não GUC de
-  sessão.
-- O cliente não controla número, ano, sequência, padrão ou versão; o trigger
-  atribui esses valores no servidor.
+## 4. Pacote de testes de segurança
 
-### Ciclo de vida e histórico
+O arquivo `supabase/tests/exam_quotes_security.sql` contém dados sintéticos,
+rollback, asserts de resultado efetivo e casos positivos/negativos para:
 
-- Criação permite `draft` ou `issued`; emissão exige itens.
-- Revisão de proposta emitida exige motivo de pelo menos cinco caracteres,
-  bloqueio otimista por versão e snapshot anterior.
-- Estados `approved`, `rejected` e `cancelled` não aceitam alteração de
-  conteúdo; duplicação inicia novo rascunho.
-- Exclusão física é restrita a rascunhos via RPC.
-- Itens, programas e snapshots não aceitam escrita direta do cliente.
-- Contador usa `INSERT ... ON CONFLICT DO UPDATE`, adequado para serialização
-  transacional; concorrência ainda requer execução real em duas sessões.
+- Admin, Equipe, outsider e anônimo.
+- criação, leitura e edição de rascunho;
+- emissão, revisão com motivo, aprovação, rejeição e cancelamento;
+- imutabilidade de propostas terminais;
+- proteção de preços e snapshots históricos;
+- delete físico somente de draft;
+- ACL direta em cabeçalho, filhos e revisões;
+- execução indevida de contador, trigger e helper;
+- duplicação com nova numeração;
+- roteiro de duas sessões para numbering e revisão concorrente.
 
-A revisão estática não substitui a execução no PostgreSQL/Supabase. Em
-particular, ownership, ACL efetiva, `FORCE ROW LEVEL SECURITY`, claims JWT,
-concorrência e comportamento real das RPCs precisam ser certificados no banco
-isolado.
+O teste não será considerado aprovado por HTTP 200: cada assert verifica linhas
+visíveis, estado persistido, quantidade de revisões e ausência de mutação
+indevida. Status atual: `NOT_EXECUTED`.
 
-## 4. Pacote de testes de banco
+### Procedimento autorizado futuro
 
-O conjunto principal está em:
+1. Confirmar novamente `xktbqykxmfuuzepfnjns` como HML, nunca usar
+   `bxviuzluxcijbqqbpyzb`.
+2. Confirmar autorização mutante e janela de rollback.
+3. Criar apenas usuários/fixtures sintéticos prefixados.
+4. Aplicar a migration somente na HML, após validar que ela não está aplicada.
+5. Executar a suíte SQL em transação com rollback e os dois cenários de
+   concorrência em sessões separadas.
+6. Conferir contagens e ausência de fixtures após cleanup.
+7. Registrar evidências do project ref, resultados e estado final antes de
+   qualquer decisão de produção.
 
-`supabase/tests/exam_quotes_security.sql`
+## 5. Correspondência do repositório
 
-Ele exige `admin_id`, `equipe_id` e `outsider_id`, cria helpers temporários,
-executa em uma transação e termina com `ROLLBACK`. Os cenários preparados
-incluem:
+O repositório Supabase está alinhado com a migration e os contratos TypeScript:
 
-- anônimo sem leitura nem EXECUTE;
-- usuário autenticado sem perfil sem acesso;
-- Admin criando rascunho;
-- Equipe criando rascunho;
-- numeração e sequência do servidor;
-- duplicação de número;
-- bloqueio de INSERT/UPDATE/DELETE direto;
-- bloqueio de queima de sequência e chamada de helpers;
-- emissão;
-- revisão com motivo obrigatório;
-- snapshot do preço anterior;
-- conflito de versão;
-- imutabilidade de aprovado/cancelado;
-- duplicação segura;
-- exclusão somente de rascunho;
-- restrições de Equipe em configurações;
-- verificação de configurações e ACL.
+- tabelas snake_case mapeadas para domínio camelCase;
+- RPCs `submit_exam_quote`, `duplicate_exam_quote` e
+  `delete_exam_quote_draft` correspondentes aos métodos de escrita;
+- snapshots convertidos explicitamente antes de chegar à UI;
+- preços, prazos e descrições dos itens preservados como retrato comercial;
+- modo `unavailable` falha explicitamente e não grava em localStorage;
+- `local-demo` é selecionável apenas como modo demonstrativo.
 
-Os cenários concorrentes de numeração e revisão estão documentados no final do
-arquivo para duas sessões PostgreSQL independentes. Eles continuam
-`NOT_EXECUTED`, pois não há banco isolado disponível.
+## 6. Dependências e audit produtivo
 
-Critério de aprovação: conferir linhas retornadas, estado efetivo, contagem de
-revisões e ausência de alterações indevidas; HTTP 200 isolado não será tratado
-como aprovação de RLS.
+Com `npm audit --omit=dev --json`, foram encontrados 3 registros agregados:
 
-## 5. Correspondência aplicação–banco
+| Pacote | Versão instalada | Tipo | Severidade | Alcance atual | Correção |
+|---|---:|---|---|---|---|
+| `dompurify` | 3.4.17 | transitiva | High | Não há import direto no `src`; aparece no bundle/dependência de PDF. O vetor depende de uso de `SAFE_FOR_TEMPLATES` e reparse de HTML não identificado no fluxo atual. | disponível; atualizar para versão que resolva `< 3.5.0`, após teste |
+| `react-router` | 7.18.2 | transitiva de `react-router-dom` | High | Aplicação usa router cliente; não foi identificado SSR/document rendering no projeto. Ainda é dependência de runtime central e requer atualização controlada. | disponível; versão fora da faixa vulnerável |
+| `react-router-dom` | 7.18.2 | direta | Moderate agregado / via `react-router` | Usada em todas as rotas e componentes de navegação. | disponível; atualizar conjunto compatível |
 
-O repositório Supabase em
-`src/features/exam-quotes/repository/supabase-repository.ts` mapeia os DTOs
-camelCase para as tabelas snake_case, usa as RPCs oficiais para submissão,
-duplicação e exclusão, e preserva preços e snapshots históricos.
+O baseline documentado em `docs/44-clientes-contratos-21-dependency-review.md`
+registrava 1 vulnerabilidade produtiva residual (`xlsx`, dois advisories). O
+estado atual do lockfile não foi alterado por esta etapa nem pelo módulo de
+orçamentos; os 3 achados atuais não foram introduzidos pelo commit `a90acfb`.
+Não foi executado `npm audit fix`, `--force` ou atualização indiscriminada.
 
-`src/features/exam-quotes/repository/repository-mode.ts` mantém os modos
-explícitos `supabase`, `local-demo` e `unavailable`. Falha de configuração ou
-falha do Supabase não retorna silenciosamente ao `localStorage`; o modo de
-demonstração permanece rotulado e separado.
+## 7. PDF de referência
 
-## 6. Auditoria de dependências
+`artifacts/exam-quotes-03-reference/pdf-comparison-checklist.md` registra a
+comparação com o PDF oficial Transglobal. A referência tem 3 páginas A4 e o
+gerador cobre identidade, cabeçalho, cliente, tabela de exames, valores,
+prazos, programas, condições comerciais, agenda, dados institucionais e
+paginação. As diferenças principais são:
 
-Resultado reproduzido:
+- a referência é um documento Word com composição visual própria; o gerador
+  usa layout A4 programático;
+- o gerador suporta tabela unitária e modo quantitativo;
+- razão social/CNPJ dependem de configuração aprovada e não foram inventados;
+- imagens institucionais são opcionais e usam data URLs, sem bucket não utilizado.
 
-```text
-2 high, 1 moderate, 0 critical
-```
+Os fixtures permanecem sintéticos; nenhum dado da Transglobal foi reutilizado
+em testes ou seeds.
 
-| Pacote | Versão | Relação | Achado | Corrigido |
-|---|---:|---|---|---|
-| `dompurify` | 3.4.17 | transitiva via `jspdf@4.2.1` | bypass de `SAFE_FOR_TEMPLATES`, XSS/template reparse | >= 3.5.0 |
-| `react-router` | 7.18.2 | transitiva via `react-router-dom@7.18.2` | DoS de expansão de rotas, prototype pollution e outros advisories | >= 7.18.5 |
-| `react-router-dom` | 7.18.2 | direta | advisory transitivo de `react-router` | >= 7.18.4/7.18.5 conforme advisory |
+## 8. Validações
 
-O frontend é Vite client-side, sem SSR document rendering, reduzindo a
-aplicabilidade do advisory de SSR do React Router. Ainda assim, os pacotes
-devem ser atualizados em gate próprio, com changelog, regressão de roteamento e
-revisão de compatibilidade. Não foi executado `npm audit fix --force` nem
-atualização indiscriminada.
+- `npx vitest run src/features/exam-quotes`: **51/51 PASS**.
+- `npx tsc -b`: **PASS**.
+- ESLint escopado: **PASS**.
+- `npm run safety:imports`: **PASS**, zero violações.
+- `npm run build`: **PASS** no commit `a90acfb`.
+- `npm audit --omit=dev`: **3 findings**, conforme seção 6.
+- RLS/RPC/concurrency runtime: **NOT_EXECUTED**.
 
-Esses achados já estavam registrados antes desta etapa e não foram
-introduzidos pelo módulo Orçamentos de Exames. `NEW_SECURITY_VULNERABILITIES =
-NO`.
+## 9. Decisão de implantação
 
-## 7. Comparação documental do PDF
+Não aplicar a migration em produção. Não executar SQL remoto nesta etapa por
+ausência de autorização mutante explícita para `xktbqykxmfuuzepfnjns`.
 
-A comparação foi realizada contra
-`artifacts/exam-quotes-03-reference/reference-transglobal-087-26.pdf`,
-mantido como evidência, sem reutilizar dados reais em seeds ou testes
-sintéticos.
-
-Resumo:
-
-- **Identidade/cabeçalho:** referência e gerador usam marca Efetiva, título e
-  contatos; o gerador permite logo/dados configuráveis.
-- **Cliente:** ambos apresentam cliente, documento, data, validade e
-  responsável; o gerador acrescenta vencimento e versão.
-- **Tabela:** a referência usa serviço, valor unitário e prazo; o Modo A
-  reproduz essa estrutura e o Modo B acrescenta quantidade/subtotal.
-- **Valores e histórico:** o gerador preserva preço, desconto, prazo,
-  descrição e snapshots por revisão.
-- **Programas:** há seção separada com documento e valor ou “Sob consulta”.
-- **Condições:** pagamento, agenda, horários, contatos e observações estão
-  contemplados.
-- **Dados institucionais:** razão social/CNPJ dependem de aprovação
-  administrativa e não foram inventados nos fixtures.
-- **Imagens:** página opcional somente para imagens institucionais válidas.
-- **Paginação:** A4, rodapé institucional e `Página N de M`, com seis amostras
-  sem overflow ou sobreposição.
-
-Resultado: comparação estrutural e técnica `PASS`; equivalência pixel a pixel
-não foi declarada.
-
-## 8. Qualidade local
-
-```text
-npx vitest run src/features/exam-quotes                       51/51 PASS
-npx tsc -b --pretty false                                    PASS
-npm run build                                                 PASS
-npx eslint [escopo exam-quotes/app/types] --max-warnings=0   PASS
-npm run safety:imports                                       PASS
-npm audit --omit=dev                                         2 high / 1 moderate
-```
-
-Nenhum teste SQL foi executado local ou remotamente. Docker não foi usado.
-
-## 9. Decisão e próximo passo
-
-Não aplicar a migration no projeto `bxviuzluxcijbqqbpyzb`. O próximo gate
-deve fornecer um project ref isolado e autorização explícita para testes
-mutantes. Depois da execução verde do pacote SQL, registrar evidências de
-Admin, Equipe, outsider, anon, concorrência, rollback e limpeza; somente então
-reavaliar `READY_FOR_PRODUCTION`.
+O pacote está `READY_FOR_ISOLATED_DATABASE_EXECUTION = YES`, mas permanece
+`READY_FOR_PRODUCTION = NO`. O próximo gate requer autorização do project ref
+HML, execução com usuários sintéticos, rollback/cleanup comprovado e revisão
+dos findings de dependências.
