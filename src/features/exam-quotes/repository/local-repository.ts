@@ -95,6 +95,13 @@ function readStore(): ExamQuoteStoreState {
     }
     return parsed
   } catch {
+    // Preserve the unreadable payload before resetting, so a corrupted demo
+    // store can still be inspected instead of being silently destroyed.
+    try {
+      window.localStorage.setItem(`${STORAGE_KEY}:corrupt:${Date.now()}`, raw)
+    } catch {
+      // Storage may be full or unavailable; the reset below still proceeds.
+    }
     const initial = buildInitialStore()
     writeStore(initial)
     return initial
@@ -263,6 +270,25 @@ function isIssuedStatus(status: ExamQuoteStatus): boolean {
   return status === 'issued' || status === 'approved'
 }
 
+// Once a proposal leaves draft it must never return to draft, otherwise it
+// could be deleted and its revision trail discarded. Cancelled/rejected are
+// terminal except for cancellation itself.
+const ALLOWED_STATUS_TRANSITIONS: Record<ExamQuoteStatus, ExamQuoteStatus[]> = {
+  draft: ['draft', 'issued', 'cancelled'],
+  issued: ['issued', 'approved', 'rejected', 'cancelled'],
+  approved: ['approved', 'cancelled'],
+  rejected: ['rejected', 'cancelled'],
+  cancelled: ['cancelled'],
+}
+
+function assertStatusTransition(from: ExamQuoteStatus, to: ExamQuoteStatus): void {
+  if (!ALLOWED_STATUS_TRANSITIONS[from].includes(to)) {
+    throw new Error(
+      `Transição de status não permitida (${from} → ${to}). Propostas emitidas não voltam a rascunho; duplique a proposta para um novo orçamento.`,
+    )
+  }
+}
+
 export function saveExamQuote(input: ExamQuoteSaveInput): Promise<ExamQuote> {
   return withStore((state) => {
     const parsed = examQuoteSaveSchema.parse(input) as ExamQuoteSaveInput
@@ -279,6 +305,8 @@ export function saveExamQuote(input: ExamQuoteSaveInput): Promise<ExamQuote> {
         `Este orçamento foi alterado em outra sessão (versão ${existing.version}). Recarregue antes de salvar.`,
       )
     }
+
+    if (existing) assertStatusTransition(existing.status, parsed.status)
 
     const revisionNeeded = Boolean(existing && isIssuedStatus(existing.status))
     let version = existing?.version ?? 1
@@ -318,7 +346,7 @@ export function saveExamQuote(input: ExamQuoteSaveInput): Promise<ExamQuote> {
     const quote: ExamQuote = {
       id: existing?.id ?? newId('quote'),
       number: number!,
-      numberPattern: state.settings.numberPattern,
+      numberPattern: existing?.numberPattern ?? state.settings.numberPattern,
       numberYear: numberYear!,
       numberSequence: numberSequence!,
       version,

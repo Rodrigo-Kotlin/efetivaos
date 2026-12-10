@@ -143,6 +143,27 @@ describe('local exam quote repository', () => {
     ).rejects.toThrow(/outra sessão/i)
   })
 
+  it('never allows an issued proposal to return to draft', async () => {
+    const quote = await saveExamQuote({ ...newQuoteInput(), status: 'issued' })
+    await expect(
+      saveExamQuote({ ...toSaveInput(quote, 'draft'), expectedVersion: quote.version }),
+    ).rejects.toThrow(/Transição de status não permitida/i)
+  })
+
+  it('keeps the original number pattern when revising an existing quote', async () => {
+    const quote = await saveExamQuote(newQuoteInput())
+    const originalPattern = quote.numberPattern
+    const settings = readExamQuoteSettings()
+    await saveExamQuoteSettings({ ...settings, numberPattern: 'PROP-{YYYY}-{SEQ:5}' })
+    const revised = await saveExamQuote({
+      ...toSaveInput(quote),
+      expectedVersion: quote.version,
+      title: 'Título ajustado',
+    })
+    expect(revised.number).toBe(quote.number)
+    expect(revised.numberPattern).toBe(originalPattern)
+  })
+
   it('duplicates a quote as a new draft with a new number', async () => {
     const source = listExamQuotes().find((quote) => quote.status === 'approved')!
     const copy = await duplicateExamQuote(source.id)

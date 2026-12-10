@@ -3,7 +3,8 @@
 //
 // The local repository uses these helpers for the demonstration mode only.
 // In the database-backed mode the number is allocated atomically by the
-// next_exam_quote_number() SQL function, never by the browser.
+// next_exam_quote_sequence() + render_exam_quote_number() SQL functions behind
+// the assign_exam_quote_number() trigger, never by the browser.
 // ---------------------------------------------------------------------------
 
 export type NumberPatternContext = {
@@ -22,11 +23,11 @@ export const DEFAULT_NUMBER_PATTERN = 'ORC-EX-{YYYY}-{SEQ:4}'
 
 export const NUMBER_PATTERN_TOKENS = ['{YYYY}', '{YY}', '{MM}', '{SEQ}', '{SEQ:4}'] as const
 
-const TOKEN_PATTERN = /\{SEQ(?::(\d))?\}|\{YYYY\}|\{YY\}|\{MM\}/g
+const TOKEN_PATTERN = /\{SEQ(?::([1-6]))?\}|\{YYYY\}|\{YY\}|\{MM\}/g
 
 export function isValidNumberPattern(pattern: string): boolean {
   if (!pattern.trim()) return false
-  const sequenceTokens = pattern.match(/\{SEQ(?::\d)?\}/g) ?? []
+  const sequenceTokens = pattern.match(/\{SEQ(?::[1-6])?\}/g) ?? []
   if (sequenceTokens.length !== 1) return false
   const tokens = pattern.match(TOKEN_PATTERN) ?? []
   const withoutTokens = tokens.reduce((value, token) => value.replace(token, ''), pattern)
@@ -40,7 +41,7 @@ export function renderNumberPattern(pattern: string, context: NumberPatternConte
     .replace(/\{YYYY\}/g, year)
     .replace(/\{YY\}/g, year.slice(-2))
     .replace(/\{MM\}/g, month)
-    .replace(/\{SEQ(?::(\d))?\}/g, (_match, pad?: string) => {
+    .replace(/\{SEQ(?::([1-6]))?\}/g, (_match, pad?: string) => {
       const width = pad ? Number(pad) : 1
       return String(context.sequence).padStart(width, '0')
     })
@@ -70,7 +71,7 @@ export function parseQuoteNumber(number: string, pattern: string): ParsedNumber 
       replacement = '(?<month>\\d{2})'
       hasMonth = true
     } else {
-      const pad = token.match(/:(\d)/)?.[1]
+      const pad = token.match(/:([1-6])/)?.[1]
       replacement = `(?<sequence>\\d{${pad ? Number(pad) : 1},})`
     }
     regexSource = regexSource.replace(`\u0000${index}\u0000`, replacement)

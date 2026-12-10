@@ -89,7 +89,12 @@ create table public.exam_quote_settings (
   updated_by uuid references auth.users(id) on delete set null,
   constraint exam_quote_settings_singleton_chk check (id = 'default'),
   constraint exam_quote_settings_validity_chk check (default_validity_days between 1 and 365),
-  constraint exam_quote_settings_pattern_chk check (number_pattern like '%{SEQ%}'),
+  -- Exactamente um token {SEQ} ou {SEQ:n}. A contagem usa a diferenca de
+  -- comprimento de '{SEQ' para impedir dois tokens de sequencia no padrao.
+  constraint exam_quote_settings_pattern_chk check (
+    number_pattern ~ '\{SEQ(:[1-6])?\}'
+    and (char_length(number_pattern) - char_length(replace(number_pattern, '{SEQ', ''))) = 4
+  ),
   constraint exam_quote_settings_name_chk check (char_length(btrim(company_name)) between 2 and 160)
 );
 
@@ -144,6 +149,7 @@ create table public.exam_quote_counters (
 );
 
 revoke all on public.exam_quote_counters from public, anon, authenticated;
+alter table public.exam_quote_counters enable row level security;
 
 create or replace function public.next_exam_quote_sequence(p_year integer)
 returns bigint
@@ -172,8 +178,9 @@ begin
 end;
 $$;
 
-revoke all on function public.next_exam_quote_sequence(integer) from public, anon;
-grant execute on function public.next_exam_quote_sequence(integer) to authenticated;
+revoke all on function public.next_exam_quote_sequence(integer) from public, anon, authenticated;
+-- Only assign_exam_quote_number() (security definer) calls this. Direct execution
+-- would let an internal user burn sequence numbers and create gaps.
 
 create or replace function public.render_exam_quote_number(
   p_pattern text,
@@ -315,6 +322,58 @@ create table public.exam_quote_revisions (
 
 create index idx_exam_quote_revisions_quote on public.exam_quote_revisions(quote_id, version desc);
 
+-- ---------------------------------------------------------------------------
+-- Protection of issued proposals
+--
+-- Itens e programas de propostas emitidas/aprovadas nao podem ser alterados por
+-- escrita direta. A futura RPC de revisao deve definir, na mesma transacao,
+-- set_config('efetiva.revision_reason', <motivo>, true) antes de atualizar o
+-- orcamento e seus filhos. O snapshot da versao anterior e criado pelo trigger
+-- snapshot_exam_quote_revision().
+--
+-- Ordem obrigatoria na futura RPC de revisao: (1) set_config do motivo;
+-- (2) UPDATE em exam_quotes (o snapshot le os filhos ainda antigos);
+-- (3) substituir itens/programas. Inverter a ordem grava o snapshot errado.
+-- ---------------------------------------------------------------------------
+create or replace function public.guard_exam_quote_child_mutation()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_quote_id uuid;
+  v_status public.exam_quote_status;
+  v_reason text;
+begin
+  if tg_op = 'DELETE' then
+    v_quote_id := old.quote_id;
+  else
+    v_quote_id := new.quote_id;
+  end if;
+
+  select q.status into v_status from public.exam_quotes q where q.id = v_quote_id;
+  if v_status in ('issued', 'approved') then
+    v_reason := nullif(btrim(coalesce(current_setting('efetiva.revision_reason', true), '')), '');
+    if v_reason is null then
+      raise exception 'Itens e programas de proposta emitida so podem mudar em uma revisao explicita.'
+        using errcode = '42501';
+    end if;
+  end if;
+
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.guard_exam_quote_child_mutation() from public, anon, authenticated;
+create trigger trg_exam_quote_items_guard before insert or update or delete on public.exam_quote_items
+for each row execute function public.guard_exam_quote_child_mutation();
+create trigger trg_exam_quote_programs_guard before insert or update or delete on public.exam_quote_programs
+for each row execute function public.guard_exam_quote_child_mutation();
+
 create or replace function public.assign_exam_quote_number()
 returns trigger
 language plpgsql
@@ -325,7 +384,12 @@ declare
   v_pattern text;
   v_sequence bigint;
 begin
-  if new.number is not null and new.number_sequence is not null then
+  -- O numero definitivo e sempre gerado no servidor. Somente uma operacao
+  -- privilegiada de importacao pode informar numero manual, e para isso precisa
+  -- ligar explicitamente a GUC transacional abaixo. Sem isso, valores enviados
+  -- pelo cliente sao sobrescritos, impedindo numeracao manual ou duplicada.
+  if new.number is not null and new.number_sequence is not null
+     and current_setting('efetiva.allow_manual_number', true) = 'on' then
     return new;
   end if;
 
@@ -336,6 +400,7 @@ begin
   v_pattern := coalesce(v_pattern, 'ORC-EX-{YYYY}-{SEQ:4}');
 
   v_sequence := public.next_exam_quote_sequence(new.number_year);
+  new.version := 1;
   new.number_sequence := v_sequence;
   new.number_pattern := v_pattern;
   new.number := public.render_exam_quote_number(v_pattern, new.number_year, extract(month from new.issue_date)::integer, v_sequence);
@@ -346,6 +411,67 @@ $$;
 revoke all on function public.assign_exam_quote_number() from public, anon, authenticated;
 create trigger trg_exam_quotes_assign_number before insert on public.exam_quotes
 for each row execute function public.assign_exam_quote_number();
+
+-- Numeracao e versao sao imutaveis por update comum. A versao e alterada
+-- internamente por snapshot_exam_quote_revision(), que roda depois deste guard.
+create or replace function public.guard_exam_quote_number_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if current_setting('efetiva.allow_manual_number', true) = 'on' then
+    return new;
+  end if;
+  if new.number is distinct from old.number
+     or new.number_sequence is distinct from old.number_sequence
+     or new.number_year is distinct from old.number_year
+     or new.number_pattern is distinct from old.number_pattern
+     or new.version is distinct from old.version then
+    raise exception 'Numeracao e versao do orcamento sao imutaveis.' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.guard_exam_quote_number_update() from public, anon, authenticated;
+create trigger trg_exam_quotes_guard_number before update on public.exam_quotes
+for each row execute function public.guard_exam_quote_number_update();
+
+-- ---------------------------------------------------------------------------
+-- Status transitions
+--
+-- Espelha as transicoes permitidas no repositorio do frontend. Sem este guard,
+-- um PATCH direto poderia devolver uma proposta emitida para 'draft' e depois
+-- exclui-la (a policy de delete so permite rascunhos), destruindo o historico.
+-- Ordem: aprovado -> cancelado; emitido -> aprovado/rejeitado/cancelado;
+-- rascunho -> emitido/cancelado. Cancelado, rejeitado e aprovado sao terminais.
+-- ---------------------------------------------------------------------------
+create or replace function public.guard_exam_quote_status_transition()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.status = old.status then
+    return new;
+  end if;
+  if (old.status = 'draft' and new.status in ('issued', 'cancelled'))
+     or (old.status = 'issued' and new.status in ('approved', 'rejected', 'cancelled'))
+     or (old.status = 'approved' and new.status = 'cancelled')
+     or (old.status = 'rejected' and new.status = 'cancelled') then
+    return new;
+  end if;
+  raise exception 'Transicao de status nao permitida (% -> %).', old.status, new.status
+    using errcode = '42501';
+end;
+$$;
+
+revoke all on function public.guard_exam_quote_status_transition() from public, anon, authenticated;
+create trigger trg_exam_quotes_guard_status before update on public.exam_quotes
+for each row execute function public.guard_exam_quote_status_transition();
 
 create or replace function public.snapshot_exam_quote_revision()
 returns trigger
@@ -360,7 +486,9 @@ begin
   if old.status not in ('issued', 'approved') then
     return new;
   end if;
-  if new is not distinct from old then
+  -- O trigger de auditoria roda antes deste e sempre altera updated_at/updated_by.
+  -- Comparar o restante evita criar revisao quando nada de negocio mudou.
+  if (to_jsonb(new) - 'updated_at' - 'updated_by') = (to_jsonb(old) - 'updated_at' - 'updated_by') then
     return new;
   end if;
 
@@ -475,24 +603,13 @@ values (
 on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------
--- Storage for logo and official clinic images (private bucket).
+-- Storage intentionally deferred.
+--
+-- O modulo ainda grava logo e imagens como data URL no proprio registro de
+-- configuracoes; nenhum arquivo e enviado ao Supabase Storage. Criar o bucket
+-- privado agora produziria infraestrutura sem uso. O bucket
+-- 'exam-quote-branding' e suas policies serao adicionados na mesma migration
+-- que implementar upload/download server-side.
 -- ---------------------------------------------------------------------------
-
-insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
-values ('exam-quote-branding', 'exam-quote-branding', false, 2097152, array['image/png','image/jpeg','image/webp'])
-on conflict (id) do update
-  set public = false,
-      file_size_limit = 2097152,
-      allowed_mime_types = array['image/png','image/jpeg','image/webp'];
-
-create policy exam_quote_branding_select on storage.objects for select to authenticated
-using (bucket_id = 'exam-quote-branding' and public.is_internal_user());
-create policy exam_quote_branding_insert_admin on storage.objects for insert to authenticated
-with check (bucket_id = 'exam-quote-branding' and public.is_internal_user() and public.is_admin());
-create policy exam_quote_branding_update_admin on storage.objects for update to authenticated
-using (bucket_id = 'exam-quote-branding' and public.is_internal_user() and public.is_admin())
-with check (bucket_id = 'exam-quote-branding' and public.is_internal_user() and public.is_admin());
-create policy exam_quote_branding_delete_admin on storage.objects for delete to authenticated
-using (bucket_id = 'exam-quote-branding' and public.is_internal_user() and public.is_admin());
 
 commit;
