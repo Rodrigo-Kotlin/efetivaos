@@ -1594,3 +1594,38 @@ alteração em Financeiro, EfetivaConnect, dados reais, Supabase remoto, push ou
 deploy. Riscos residuais: o modo demo não é multiusuário; a numeração autoritativa
 em servidor depende de aplicar a migration; preços e prazos do seed são exemplos
 sujeitos a revisão administrativa.
+
+---
+
+## DEC-081 — Homologação 02: modo demo explícito, numeração autoritativa e proteção de propostas emitidas
+
+**Data:** 2026-12-10
+**Status:** FECHADA localmente; migration não aplicada; publicação não autorizada.
+
+**Contexto:** A etapa 02 revisou o fluxo comercial, o PDF, a responsividade e a migration
+do módulo de Orçamentos de Exames. A auditoria encontrou riscos que não podiam ficar
+apenas documentados: bucket de storage sem uso, numeração aceitando valor do cliente,
+proposta emitida podendo voltar a rascunho (e ser excluída) e filhos de proposta emitida
+editáveis sem revisão explícita.
+
+**Decisão:** (1) O modo demonstração passa a ter um marcador único
+(`EXAM_QUOTE_REPOSITORY_MODE = 'local-demo'`) e um aviso não dispensável em todas as telas
+operacionais; a troca para servidor ocorre nesse ponto, no mesmo commit que implementar o
+repositório Supabase. (2) A numeração definitiva é gerada no PostgreSQL por
+`next_exam_quote_sequence()` + `render_exam_quote_number()` no trigger
+`assign_exam_quote_number()`; valores enviados pelo cliente são sobrescritos e
+número/sequência/ano/padrão/versão são imutáveis em update comum. (3) A migration ganha
+guardas de transição de status e de mutação de filhos de proposta emitida, além de snapshot
+de revisão sem revisão espúria. (4) O bucket `exam-quote-branding` foi removido até existir
+upload/download server-side. (5) O padrão de número aceito no frontend foi alinhado à
+constraint do banco (`{SEQ:1..6}`).
+
+**Motivo:** Evitar que uma tela com aparência de produção persista silenciosamente em
+`localStorage`, impedir numeração duplicada/reutilizada e preservar o histórico de propostas
+emitidas mesmo contra escrita direta via API.
+
+**Impacto:** Migration endurecida, ainda não aplicada; repositório Supabase continua não
+implementado. Sem alteração em Financeiro, EfetivaConnect, dados reais, Supabase remoto,
+push ou deploy. Riscos residuais: comparação com o PDF oficial Transglobal pendente;
+preços/prazos pendentes de aprovação; RLS e migration precisam ser executadas em banco
+isolado; bypass por GUC transacional é fronteira de confiança para a futura RPC de revisão.

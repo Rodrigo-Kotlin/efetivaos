@@ -1086,3 +1086,28 @@ mas não substitui revisão visual humana do arquivo final.
 **Aplicação:** Módulo `src/features/exam-quotes`, migration preparada, testes de
 cálculo/numeração/schema/repositório/PDF/prévia. O modo demo está rotulado na
 interface; a troca para servidor exige aplicar a migration e validar RLS.
+
+### LL-ORC-02 — Modo demo explícito e integridade de proposta emitida no banco
+
+**Data:** 2026-12-10.
+
+**Aprendizado:** (1) Um módulo com aparência de produção sustentado por `localStorage`
+precisa de um marcador único de modo e de um aviso não dispensável em todas as telas; caso
+contrário, o usuário interpreta a gravação local como definitiva. (2) Numeração não pode
+aceitar valor do cliente: o trigger deve sobrescrever número, sequência, ano, padrão e
+versão, e a função de sequência não deve ser executável por `authenticated` para não
+permitir queima de números. (3) Proteger apenas o cabeçalho da proposta emitida é
+insuficiente: itens e programas precisam de guarda própria, e o snapshot deve ignorar
+`updated_at`/`updated_by` para não criar revisão espúria. (4) Deixar uma proposta emitida
+voltar para `draft` reabre o caminho de exclusão; a transição de status deve espelhar no
+banco a mesma regra do frontend. (5) GUCs transacionais usadas para bypass privilegiado são
+fronteira de confiança: não são alcançáveis pelo PostgREST, mas devem ser documentadas e
+consumidas apenas pela futura RPC de revisão. (6) Revisão estática de SQL não substitui
+execução: sem Docker/cluster local, o plano de testes de segurança precisa ser explícito e
+o flag de homologação de banco não pode ser confundido com migration aplicada.
+
+**Aplicação:** `EXAM_QUOTE_REPOSITORY_MODE` + `DemoModeNotice`; guardas
+`assign_exam_quote_number`, `guard_exam_quote_number_update`,
+`guard_exam_quote_status_transition`, `guard_exam_quote_child_mutation` e
+`snapshot_exam_quote_revision`; bucket removido; plano de testes da seção 10 do relatório
+60. Migration permanece não aplicada.

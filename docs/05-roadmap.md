@@ -1085,3 +1085,26 @@ Admin e Equipe após o banco existir. Relatório em
 `docs/62-orcamentos-exames-01.md`; decisão DEC-080. Não iniciar a publicação
 automaticamente.
 
+## EFETIVAOS-ORCAMENTOS-EXAMES-02 — homologação comercial, PDF e banco
+
+**Gate executado em 2026-12-10:** mesma branch `feat/orcamentos-exames-01`, sem
+alterar o workspace original e sem push/deploy. Fluxo comercial, responsividade
+(1440/834/390), 6 amostras de PDF e 17 telas foram validados; PDF oficial
+Transglobal não foi localizado, então `REFERENCE_PDF_COMPARED = NO`.
+
+**Persistência:** continua demonstrativa em `localStorage`, agora com marcador
+único de modo (`EXAM_QUOTE_REPOSITORY_MODE = 'local-demo'`) e aviso não
+dispensável em todas as telas. Repositório Supabase ainda não implementado.
+
+**Banco:** migration `20261209000100_create_exam_quotes.sql` auditada e
+endurecida (numeração autoritativa no PostgreSQL, número/versão imutáveis,
+transições de status, proteção de filhos de proposta emitida, snapshot sem
+revisão espúria, padrão `{SEQ:1..6}`). Bucket de storage removido por não haver
+upload server-side. **Migration não aplicada; nenhum SQL executado.**
+
+**Pendências:** aprovação humana dos PDFs/telas; PDF oficial Transglobal;
+`PRICE_APPROVAL = PENDING`; executar migration e plano de segurança em banco
+isolado; implementar repositório Supabase antes de qualquer publicação.
+Relatório em `docs/60-efetivaos-orcamentos-exames-02-homologacao.md`; decisão
+DEC-081. Não iniciar a publicação automaticamente.
+
