@@ -727,7 +727,6 @@ export default function ExamQuoteForm({
               {draft.status === 'approved' && (
                 <>
                   <Button variant="outline" onClick={() => void submit('cancelled')} disabled={pending}>Cancelar proposta</Button>
-                  <Button onClick={() => void submit('approved')} disabled={pending}><Save className="size-4" /> Salvar revisão</Button>
                 </>
               )}
               {(draft.status === 'rejected' || draft.status === 'cancelled') && (

@@ -820,6 +820,156 @@ export type DvaRow = {
   row_label: string; amount: number; sort_order: number
 }
 
+// ---------------------------------------------------------------------------
+// Orçamentos de exames ocupacionais (migration 20261209000100)
+// ---------------------------------------------------------------------------
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type ExamCategoryDb =
+  | 'clinico'
+  | 'audiometria'
+  | 'oftalmologia'
+  | 'psicossocial'
+  | 'espirometria'
+  | 'laboratorio'
+  | 'imagem'
+  | 'cardiologia'
+  | 'neurologia'
+  | 'outros'
+
+export type ExamQuoteStatusDb = 'draft' | 'issued' | 'approved' | 'rejected' | 'cancelled'
+export type ExamQuotePricingModeDb = 'unit_table' | 'quantitative'
+export type ExamQuotePaymentMethodDb = 'cash' | 'pix' | 'invoice'
+
+export type ExamCatalogItemRow = {
+  id: string
+  code: string
+  description: string
+  category: ExamCategoryDb
+  unit_price_cents: number
+  delivery_days: number
+  active: boolean
+  sort_order: number
+  notes: string | null
+  created_at: string
+  created_by: string | null
+  updated_at: string
+  updated_by: string | null
+}
+
+export type ExamQuoteSettingsRow = {
+  id: string
+  company_name: string
+  legal_name: string | null
+  tax_id: string | null
+  address: string | null
+  phone: string | null
+  email: string | null
+  scheduling_phone: string | null
+  scheduling_email: string | null
+  business_hours: string | null
+  institutional_text: string | null
+  default_intro_text: string | null
+  default_notes: string | null
+  default_payment_terms: string | null
+  default_special_conditions: string | null
+  default_validity_days: number
+  number_pattern: string
+  logo_data_url: string | null
+  include_institutional_page_default: boolean
+  created_at: string
+  created_by: string | null
+  updated_at: string
+  updated_by: string | null
+}
+
+export type ExamQuoteImageRow = {
+  id: string
+  settings_id: string
+  data_url: string
+  caption: string | null
+  sort_order: number
+  created_at: string
+  created_by: string | null
+}
+
+export type ExamQuoteRow = {
+  id: string
+  number: string
+  number_pattern: string
+  number_year: number
+  number_sequence: number
+  version: number
+  status: ExamQuoteStatusDb
+  pricing_mode: ExamQuotePricingModeDb
+  client_id: string | null
+  client_legal_name: string
+  client_tax_id: string | null
+  client_email: string | null
+  client_phone: string | null
+  client_address: string | null
+  issue_date: string
+  validity_days: number
+  due_date: string
+  commercial_owner: string
+  title: string
+  intro_text: string | null
+  notes: string | null
+  discount_cents: number
+  addition_cents: number
+  discount_reason: string | null
+  payment_methods: ExamQuotePaymentMethodDb[]
+  billing_terms: string | null
+  special_conditions: string | null
+  service_hours: string | null
+  scheduling_phone: string | null
+  scheduling_email: string | null
+  additional_notes: string | null
+  include_institutional_page: boolean
+  issued_at: string | null
+  approved_at: string | null
+  cancelled_at: string | null
+  created_at: string
+  created_by: string | null
+  updated_at: string
+  updated_by: string | null
+}
+
+export type ExamQuoteItemRow = {
+  id: string
+  quote_id: string
+  catalog_item_id: string | null
+  code: string
+  description: string
+  category: ExamCategoryDb
+  unit_price_cents: number
+  quantity: number
+  discount_cents: number
+  delivery_days: number
+  sort_order: number
+  created_at: string
+}
+
+export type ExamQuoteProgramRow = {
+  id: string
+  quote_id: string
+  description: string
+  price_cents: number | null
+  sort_order: number
+  created_at: string
+}
+
+export type ExamQuoteRevisionRow = {
+  id: string
+  quote_id: string
+  version: number
+  reason: string
+  snapshot: Json
+  created_at: string
+  created_by: string | null
+}
+
 export type Database = {
   public: {
     Tables: {
@@ -1630,6 +1780,177 @@ code?: string
           { foreignKeyName: 'financial_notes_asset_id_fkey'; columns: ['asset_id']; isOneToOne: false; referencedRelation: 'financial_assets'; referencedColumns: ['id'] },
         ]
       }
+      exam_catalog_items: {
+        Row: ExamCatalogItemRow
+        Insert: {
+          id?: string
+          code: string
+          description: string
+          category?: ExamCategoryDb
+          unit_price_cents: number
+          delivery_days?: number
+          active?: boolean
+          sort_order?: number
+          notes?: string | null
+          created_at?: string
+          created_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: Partial<{
+          code: string
+          description: string
+          category: ExamCategoryDb
+          unit_price_cents: number
+          delivery_days: number
+          active: boolean
+          sort_order: number
+          notes: string | null
+          updated_by: string | null
+        }>
+        Relationships: []
+      }
+      exam_quote_settings: {
+        Row: ExamQuoteSettingsRow
+        Insert: {
+          id?: string
+          company_name: string
+          legal_name?: string | null
+          tax_id?: string | null
+          address?: string | null
+          phone?: string | null
+          email?: string | null
+          scheduling_phone?: string | null
+          scheduling_email?: string | null
+          business_hours?: string | null
+          institutional_text?: string | null
+          default_intro_text?: string | null
+          default_notes?: string | null
+          default_payment_terms?: string | null
+          default_special_conditions?: string | null
+          default_validity_days?: number
+          number_pattern?: string
+          logo_data_url?: string | null
+          include_institutional_page_default?: boolean
+        }
+        Update: Partial<Omit<ExamQuoteSettingsRow, 'id' | 'created_at' | 'created_by' | 'updated_at' | 'updated_by'>>
+        Relationships: []
+      }
+      exam_quote_images: {
+        Row: ExamQuoteImageRow
+        Insert: {
+          id?: string
+          settings_id?: string
+          data_url: string
+          caption?: string | null
+          sort_order?: number
+          created_at?: string
+          created_by?: string | null
+        }
+        Update: Partial<{
+          data_url: string
+          caption: string | null
+          sort_order: number
+        }>
+        Relationships: [
+          { foreignKeyName: 'exam_quote_images_settings_id_fkey'; columns: ['settings_id']; isOneToOne: false; referencedRelation: 'exam_quote_settings'; referencedColumns: ['id'] },
+        ]
+      }
+      exam_quotes: {
+        Row: ExamQuoteRow
+        Insert: {
+          id?: string
+          number?: string
+          number_pattern?: string
+          number_year?: number
+          number_sequence?: number
+          version?: number
+          status?: ExamQuoteStatusDb
+          pricing_mode?: ExamQuotePricingModeDb
+          client_id?: string | null
+          client_legal_name: string
+          client_tax_id?: string | null
+          client_email?: string | null
+          client_phone?: string | null
+          client_address?: string | null
+          issue_date: string
+          validity_days?: number
+          due_date: string
+          commercial_owner: string
+          title: string
+          intro_text?: string | null
+          notes?: string | null
+          discount_cents?: number
+          addition_cents?: number
+          discount_reason?: string | null
+          payment_methods?: ExamQuotePaymentMethodDb[]
+          billing_terms?: string | null
+          special_conditions?: string | null
+          service_hours?: string | null
+          scheduling_phone?: string | null
+          scheduling_email?: string | null
+          additional_notes?: string | null
+          include_institutional_page?: boolean
+          issued_at?: string | null
+          approved_at?: string | null
+          cancelled_at?: string | null
+        }
+        Update: Partial<Omit<ExamQuoteRow, 'id' | 'number' | 'number_pattern' | 'number_year' | 'number_sequence' | 'created_at' | 'created_by'>>
+        Relationships: [
+          { foreignKeyName: 'exam_quotes_client_id_fkey'; columns: ['client_id']; isOneToOne: false; referencedRelation: 'clients'; referencedColumns: ['id'] },
+        ]
+      }
+      exam_quote_items: {
+        Row: ExamQuoteItemRow
+        Insert: {
+          id?: string
+          quote_id: string
+          catalog_item_id?: string | null
+          code: string
+          description: string
+          category?: ExamCategoryDb
+          unit_price_cents: number
+          quantity?: number
+          discount_cents?: number
+          delivery_days?: number
+          sort_order?: number
+        }
+        Update: Partial<Omit<ExamQuoteItemRow, 'id' | 'quote_id' | 'created_at'>>
+        Relationships: [
+          { foreignKeyName: 'exam_quote_items_quote_id_fkey'; columns: ['quote_id']; isOneToOne: false; referencedRelation: 'exam_quotes'; referencedColumns: ['id'] },
+          { foreignKeyName: 'exam_quote_items_catalog_item_id_fkey'; columns: ['catalog_item_id']; isOneToOne: false; referencedRelation: 'exam_catalog_items'; referencedColumns: ['id'] },
+        ]
+      }
+      exam_quote_programs: {
+        Row: ExamQuoteProgramRow
+        Insert: {
+          id?: string
+          quote_id: string
+          description: string
+          price_cents?: number | null
+          sort_order?: number
+        }
+        Update: Partial<Omit<ExamQuoteProgramRow, 'id' | 'quote_id' | 'created_at'>>
+        Relationships: [
+          { foreignKeyName: 'exam_quote_programs_quote_id_fkey'; columns: ['quote_id']; isOneToOne: false; referencedRelation: 'exam_quotes'; referencedColumns: ['id'] },
+        ]
+      }
+      exam_quote_revisions: {
+        Row: ExamQuoteRevisionRow
+        Insert: {
+          id?: string
+          quote_id: string
+          version: number
+          reason: string
+          snapshot: Json
+          created_at?: string
+          created_by?: string | null
+        }
+        Update: Partial<Omit<ExamQuoteRevisionRow, 'id' | 'quote_id' | 'created_at' | 'created_by'>>
+        Relationships: [
+          { foreignKeyName: 'exam_quote_revisions_quote_id_fkey'; columns: ['quote_id']; isOneToOne: false; referencedRelation: 'exam_quotes'; referencedColumns: ['id'] },
+        ]
+      }
     }
     Views: {
       financial_chart_accounts_list_v: {
@@ -2004,6 +2325,24 @@ code?: string
         }
         Returns: string
       }
+      submit_exam_quote: {
+        Args: {
+          p_quote_id: string | null
+          p_expected_version: number | null
+          p_status: ExamQuoteStatusDb
+          p_revision_reason: string | null
+          p_payload: Json
+        }
+        Returns: ExamQuoteRow
+      }
+      delete_exam_quote_draft: {
+        Args: { p_quote_id: string }
+        Returns: undefined
+      }
+      duplicate_exam_quote: {
+        Args: { p_quote_id: string }
+        Returns: ExamQuoteRow
+      }
     }
     Enums: {
       app_role: AppRole
@@ -2022,6 +2361,10 @@ code?: string
       financial_transaction_status: FinancialTransactionStatus
       financial_asset_status: FinancialAssetStatus
       financial_asset_depreciation_method: FinancialAssetDepreciationMethod
+      exam_quote_status: ExamQuoteStatusDb
+      exam_quote_pricing_mode: ExamQuotePricingModeDb
+      exam_quote_payment_method: ExamQuotePaymentMethodDb
+      exam_category: ExamCategoryDb
     }
     CompositeTypes: Record<string, never>
   }

@@ -1111,3 +1111,18 @@ o flag de homologação de banco não pode ser confundido com migration aplicada
 `guard_exam_quote_status_transition`, `guard_exam_quote_child_mutation` e
 `snapshot_exam_quote_revision`; bucket removido; plano de testes da seção 10 do relatório
 60. Migration permanece não aplicada.
+---
+
+### LL-ORC-03 - Persistencia autoritativa exige tres modos explicitos
+
+**Data:** 2026-12-10.
+
+**Aprendizado:** Credenciais ausentes em desenvolvimento podem mascarar uma queda para
+localStorage. O repositório precisa distinguir servidor configurado, demo explicitamente
+selecionada e indisponibilidade; somente o primeiro pode representar dados oficiais.
+Snapshots snake_case de `to_jsonb` também precisam de mapper próprio antes de chegar ao
+contrato camelCase da aplicação.
+
+**Aplicação:** Fachada assíncrona com `supabase`, `local-demo` e `unavailable`; RPCs
+autoritativas para escritas; testes de mapeamento para preços históricos; plano de
+segurança SQL separado e marcado `NOT_EXECUTED` sem banco isolado.

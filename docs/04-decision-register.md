@@ -1629,3 +1629,25 @@ implementado. Sem alteração em Financeiro, EfetivaConnect, dados reais, Supaba
 push ou deploy. Riscos residuais: comparação com o PDF oficial Transglobal pendente;
 preços/prazos pendentes de aprovação; RLS e migration precisam ser executadas em banco
 isolado; bypass por GUC transacional é fronteira de confiança para a futura RPC de revisão.
+---
+
+## DEC-082 - EFETIVAOS-ORCAMENTOS-EXAMES-03: persistencia autoritativa e midia alinhada
+
+**Data:** 2026-12-10
+**Status:** FECHADA localmente; migration nao aplicada; publicacao nao autorizada.
+
+**Contexto:** A etapa 03 substituiu o caminho demonstrativo por uma fachada que seleciona
+explicitamente `supabase`, `local-demo` ou `unavailable`, e recebeu a referencia oficial
+Transglobal para comparacao do PDF.
+
+**Decisao:** Escritas de orcamentos passam somente pelas RPCs
+`submit_exam_quote`, `duplicate_exam_quote` e `delete_exam_quote_draft`; numero,
+versao, transicao, snapshots e historico sao responsabilidade do servidor. Logo e
+imagens permanecem como data URLs no banco ate existir fluxo de Storage privado
+server-side. Testes RLS/concurrency reais ficam como gate separado em banco isolado.
+
+**Motivo:** Evitar mistura silenciosa entre demo e producao, preservar snapshots
+historicos e nao criar um bucket sem fluxo de upload/download correspondente.
+
+**Impacto:** Repositorio Supabase, mapeamentos, testes SQL e checklist PDF foram
+versionados localmente. Sem mudancas remotas, dados reais, push ou deploy.

@@ -1,13 +1,31 @@
-import { DatabaseZap } from 'lucide-react'
+import { DatabaseZap, ShieldAlert } from 'lucide-react'
 
-import { isExamQuoteDemoMode } from '@/features/exam-quotes/repository/repository-mode'
+import {
+  isExamQuoteDemoMode,
+  isExamQuoteRepositoryUnavailable,
+} from '@/features/exam-quotes/repository/repository-mode'
 
 /**
- * Explicit, non-dismissible notice that exam quote data is stored only in this
- * browser. It must remain visible on every operational screen of the module
- * while the demonstration repository is the active persistence layer.
+ * Explicit, non-dismissible persistence notice. It must remain visible on every
+ * operational screen of the module so no operator mistakes demonstration or
+ * unavailable persistence for authoritative server data.
  */
 export function DemoModeNotice() {
+  if (isExamQuoteRepositoryUnavailable()) {
+    return (
+      <div
+        role="alert"
+        className="mb-5 flex gap-3 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-950"
+      >
+        <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <p>
+          <strong className="font-semibold">Persistência indisponível.</strong> O servidor não está configurado e nada
+          será gravado. Nenhum orçamento pode ser emitido até que a conexão com o Supabase seja habilitada.
+        </p>
+      </div>
+    )
+  }
+
   if (!isExamQuoteDemoMode()) return null
 
   return (

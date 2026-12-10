@@ -4,12 +4,11 @@ import { DEFAULT_NUMBER_PATTERN } from '@/features/exam-quotes/lib/numbering'
 // ---------------------------------------------------------------------------
 // Sample settings.
 //
-// Institutional contact data was taken from an official Efetiva exam quote
-// found in the owner's Downloads folder ("Orçamento 09.12.26.pdf"). The exact
-// Transglobal model referenced by the brief was not present in the repository.
+// Institutional contact data was checked against the official Efetiva/
+// Transglobal reference copied to artifacts/exam-quotes-03-reference/.
 // All values are editable in the settings screen and must be confirmed before
-// production use. CNPJ is intentionally left blank because it was not present
-// in the available reference and must not be invented.
+// production use. CNPJ is intentionally left blank in this synthetic seed
+// because the reference's clinic CNPJ is not an approved application setting.
 // ---------------------------------------------------------------------------
 
 export const DEFAULT_EXAM_QUOTE_SETTINGS: ExamQuoteSettings = {

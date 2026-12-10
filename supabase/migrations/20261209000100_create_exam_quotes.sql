@@ -1,7 +1,17 @@
--- EFETIVAOS ORCAMENTOS-EXAMES-01
--- Preparada para homologacao. NAO aplicar automaticamente em producao.
--- Enquanto esta migracao nao for aplicada, o modulo opera em repositorio local
--- de demonstracao no navegador.
+-- EFETIVAOS ORCAMENTOS-EXAMES-01 / 03
+-- Migration preparada para homologacao. NAO aplicar automaticamente em producao.
+--
+-- Modelo de seguranca (etapa 03):
+--   * Toda escrita em orcamentos, itens, programas e revisoes passa por RPC
+--     SECURITY DEFINER com autorizacao explicita (is_internal_user()).
+--   * Nao existe GUC transacional de bypass para motivo, revisao ou numeracao.
+--   * O cliente autenticado recebe apenas SELECT nessas tabelas. INSERT,
+--     UPDATE e DELETE sao revogados; as guardas de trigger bloqueiam qualquer
+--     escrita direta feita por authenticated/anon, mesmo que um grant futuro
+--     seja concedido por engano.
+--   * Numeracao e versao sao geradas no servidor. O numero nunca vem do cliente.
+--   * Revisao de proposta emitida e uma RPC transacional que grava o snapshot
+--     da versao anterior antes de substituir os dados comerciais.
 begin;
 
 -- ---------------------------------------------------------------------------
@@ -61,6 +71,10 @@ grant select, insert, update on public.exam_catalog_items to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Institutional settings (singleton) and images
+--
+-- Logo and clinic images are stored as data URLs in the database. This matches
+-- the current application model and avoids an empty Storage bucket. A future
+-- private-bucket strategy is documented in docs/61; no bucket is created here.
 -- ---------------------------------------------------------------------------
 
 create table public.exam_quote_settings (
@@ -81,7 +95,7 @@ create table public.exam_quote_settings (
   default_special_conditions text,
   default_validity_days integer not null default 30,
   number_pattern text not null default 'ORC-EX-{YYYY}-{SEQ:4}',
-  logo_storage_path text,
+  logo_data_url text,
   include_institutional_page_default boolean not null default false,
   created_at timestamptz not null default now(),
   created_by uuid references auth.users(id) on delete set null,
@@ -89,6 +103,7 @@ create table public.exam_quote_settings (
   updated_by uuid references auth.users(id) on delete set null,
   constraint exam_quote_settings_singleton_chk check (id = 'default'),
   constraint exam_quote_settings_validity_chk check (default_validity_days between 1 and 365),
+  constraint exam_quote_settings_logo_chk check (logo_data_url is null or char_length(logo_data_url) <= 2500000),
   -- Exactamente um token {SEQ} ou {SEQ:n}. A contagem usa a diferenca de
   -- comprimento de '{SEQ' para impedir dois tokens de sequencia no padrao.
   constraint exam_quote_settings_pattern_chk check (
@@ -101,11 +116,12 @@ create table public.exam_quote_settings (
 create table public.exam_quote_images (
   id uuid primary key default gen_random_uuid(),
   settings_id text not null default 'default' references public.exam_quote_settings(id) on delete cascade,
-  storage_path text not null unique,
+  data_url text not null,
   caption text,
   sort_order integer not null default 100,
   created_at timestamptz not null default now(),
   created_by uuid references auth.users(id) on delete set null,
+  constraint exam_quote_images_data_chk check (char_length(data_url) between 1 and 2500000),
   constraint exam_quote_images_caption_chk check (caption is null or char_length(caption) <= 160),
   constraint exam_quote_images_sort_chk check (sort_order between 0 and 10000)
 );
@@ -150,6 +166,8 @@ create table public.exam_quote_counters (
 
 revoke all on public.exam_quote_counters from public, anon, authenticated;
 alter table public.exam_quote_counters enable row level security;
+-- Nao usar FORCE aqui: apenas funcoes SECURITY DEFINER tocam no contador e o
+-- owner da tabela precisa continuar com acesso mesmo sem policy.
 
 create or replace function public.next_exam_quote_sequence(p_year integer)
 returns bigint
@@ -178,9 +196,9 @@ begin
 end;
 $$;
 
+-- Somente o trigger assign_exam_quote_number() e as RPCs internas chamam esta
+-- funcao. Execucao direta por authenticated permitiria queimar numeros.
 revoke all on function public.next_exam_quote_sequence(integer) from public, anon, authenticated;
--- Only assign_exam_quote_number() (security definer) calls this. Direct execution
--- would let an internal user burn sequence numbers and create gaps.
 
 create or replace function public.render_exam_quote_number(
   p_pattern text,
@@ -216,10 +234,10 @@ revoke all on function public.render_exam_quote_number(text, integer, integer, b
 
 create table public.exam_quotes (
   id uuid primary key default gen_random_uuid(),
-  number text,
+  number text not null,
   number_pattern text not null default 'ORC-EX-{YYYY}-{SEQ:4}',
   number_year integer not null,
-  number_sequence bigint,
+  number_sequence bigint not null,
   version integer not null default 1,
   status public.exam_quote_status not null default 'draft',
   pricing_mode public.exam_quote_pricing_mode not null default 'quantitative',
@@ -254,9 +272,9 @@ create table public.exam_quotes (
   created_by uuid references auth.users(id) on delete set null,
   updated_at timestamptz not null default now(),
   updated_by uuid references auth.users(id) on delete set null,
-  constraint exam_quotes_number_chk check (number is null or char_length(btrim(number)) between 3 and 80),
+  constraint exam_quotes_number_chk check (char_length(btrim(number)) between 3 and 80),
   constraint exam_quotes_year_chk check (number_year between 2000 and 9999),
-  constraint exam_quotes_sequence_chk check (number_sequence is null or number_sequence > 0),
+  constraint exam_quotes_sequence_chk check (number_sequence > 0),
   constraint exam_quotes_version_chk check (version >= 1),
   constraint exam_quotes_client_chk check (char_length(btrim(client_legal_name)) between 2 and 160),
   constraint exam_quotes_owner_chk check (char_length(btrim(commercial_owner)) between 2 and 120),
@@ -268,7 +286,7 @@ create table public.exam_quotes (
   constraint exam_quotes_unique_sequence unique (number_year, number_sequence)
 );
 
-create unique index idx_exam_quotes_number on public.exam_quotes(number) where number is not null;
+create unique index idx_exam_quotes_number on public.exam_quotes(number);
 create index idx_exam_quotes_list on public.exam_quotes(status, issue_date desc, number);
 create index idx_exam_quotes_client on public.exam_quotes(client_id, issue_date desc);
 
@@ -317,62 +335,227 @@ create table public.exam_quote_revisions (
   created_at timestamptz not null default now(),
   created_by uuid references auth.users(id) on delete set null,
   constraint exam_quote_revisions_version_chk check (version >= 1),
+  constraint exam_quote_revisions_reason_chk check (char_length(btrim(reason)) between 5 and 500),
   constraint exam_quote_revisions_unique unique (quote_id, version)
 );
 
 create index idx_exam_quote_revisions_quote on public.exam_quote_revisions(quote_id, version desc);
 
 -- ---------------------------------------------------------------------------
--- Protection of issued proposals
---
--- Itens e programas de propostas emitidas/aprovadas nao podem ser alterados por
--- escrita direta. A futura RPC de revisao deve definir, na mesma transacao,
--- set_config('efetiva.revision_reason', <motivo>, true) antes de atualizar o
--- orcamento e seus filhos. O snapshot da versao anterior e criado pelo trigger
--- snapshot_exam_quote_revision().
---
--- Ordem obrigatoria na futura RPC de revisao: (1) set_config do motivo;
--- (2) UPDATE em exam_quotes (o snapshot le os filhos ainda antigos);
--- (3) substituir itens/programas. Inverter a ordem grava o snapshot errado.
+-- Role guard helpers
 -- ---------------------------------------------------------------------------
-create or replace function public.guard_exam_quote_child_mutation()
-returns trigger
+
+-- Invoker-rights on purpose: it must observe the role of the statement caller,
+-- not the owner of a SECURITY DEFINER trigger/RPC.
+create or replace function public.exam_quote_is_client_role()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select current_user in ('authenticated', 'anon');
+$$;
+
+-- Conteudo comercial canonico de um orcamento existente. Usado pela RPC de
+-- submissao para detectar alteracao real de dados (nao de status/auditoria).
+create or replace function public.exam_quote_content_signature(p_quote public.exam_quotes)
+returns jsonb
+language sql
+stable
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'pricingMode', p_quote.pricing_mode::text,
+    'client', jsonb_build_object(
+      'clientId', p_quote.client_id::text,
+      'legalName', p_quote.client_legal_name,
+      'taxId', p_quote.client_tax_id,
+      'email', p_quote.client_email,
+      'phone', p_quote.client_phone,
+      'address', p_quote.client_address
+    ),
+    'issueDate', p_quote.issue_date::text,
+    'validityDays', p_quote.validity_days,
+    'commercialOwner', p_quote.commercial_owner,
+    'title', p_quote.title,
+    'introText', p_quote.intro_text,
+    'notes', p_quote.notes,
+    'discountCents', p_quote.discount_cents,
+    'additionCents', p_quote.addition_cents,
+    'discountReason', p_quote.discount_reason,
+    'paymentMethods', coalesce(
+      (select jsonb_agg(m::text order by m::text) from unnest(p_quote.payment_methods) m),
+      '[]'::jsonb
+    ),
+    'billingTerms', p_quote.billing_terms,
+    'specialConditions', p_quote.special_conditions,
+    'serviceHours', p_quote.service_hours,
+    'schedulingPhone', p_quote.scheduling_phone,
+    'schedulingEmail', p_quote.scheduling_email,
+    'additionalNotes', p_quote.additional_notes,
+    'includeInstitutionalPage', p_quote.include_institutional_page,
+    'items', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+        'catalogItemId', i.catalog_item_id::text,
+        'code', i.code,
+        'description', i.description,
+        'category', i.category::text,
+        'unitPriceCents', i.unit_price_cents,
+        'quantity', i.quantity,
+        'discountCents', i.discount_cents,
+        'deliveryDays', i.delivery_days,
+        'sortOrder', i.sort_order
+      ) order by i.sort_order, i.code)
+      from public.exam_quote_items i where i.quote_id = p_quote.id),
+      '[]'::jsonb
+    ),
+    'programs', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+        'description', pr.description,
+        'priceCents', pr.price_cents,
+        'sortOrder', pr.sort_order
+      ) order by pr.sort_order, pr.description)
+      from public.exam_quote_programs pr where pr.quote_id = p_quote.id),
+      '[]'::jsonb
+    )
+  );
+$$;
+
+-- Mesma assinatura canonica, agora a partir do payload camelCase da aplicacao.
+create or replace function public.exam_quote_payload_signature(p_payload jsonb)
+returns jsonb
+language sql
+immutable
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'pricingMode', p_payload->>'pricingMode',
+    'client', jsonb_build_object(
+      'clientId', nullif(p_payload->'client'->>'clientId', ''),
+      'legalName', nullif(p_payload->'client'->>'legalName', ''),
+      'taxId', nullif(p_payload->'client'->>'taxId', ''),
+      'email', nullif(p_payload->'client'->>'email', ''),
+      'phone', nullif(p_payload->'client'->>'phone', ''),
+      'address', nullif(p_payload->'client'->>'address', '')
+    ),
+    'issueDate', p_payload->>'issueDate',
+    'validityDays', (p_payload->>'validityDays')::integer,
+    'commercialOwner', nullif(p_payload->>'commercialOwner', ''),
+    'title', nullif(p_payload->>'title', ''),
+    'introText', nullif(p_payload->>'introText', ''),
+    'notes', nullif(p_payload->>'notes', ''),
+    'discountCents', coalesce((p_payload->>'discountCents')::bigint, 0),
+    'additionCents', coalesce((p_payload->>'additionCents')::bigint, 0),
+    'discountReason', nullif(p_payload->>'discountReason', ''),
+    'paymentMethods', coalesce(
+      (select jsonb_agg(m order by m) from jsonb_array_elements_text(coalesce(p_payload->'paymentMethods', '[]'::jsonb)) m),
+      '[]'::jsonb
+    ),
+    'billingTerms', nullif(p_payload->>'billingTerms', ''),
+    'specialConditions', nullif(p_payload->>'specialConditions', ''),
+    'serviceHours', nullif(p_payload->>'serviceHours', ''),
+    'schedulingPhone', nullif(p_payload->>'schedulingPhone', ''),
+    'schedulingEmail', nullif(p_payload->>'schedulingEmail', ''),
+    'additionalNotes', nullif(p_payload->>'additionalNotes', ''),
+    'includeInstitutionalPage', coalesce((p_payload->>'includeInstitutionalPage')::boolean, false),
+    'items', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+        'catalogItemId', case
+          when x->>'catalogItemId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+            then lower(x->>'catalogItemId')
+          else null
+        end,
+        'code', x->>'code',
+        'description', x->>'description',
+        'category', x->>'category',
+        'unitPriceCents', coalesce((x->>'unitPriceCents')::bigint, 0),
+        'quantity', coalesce((x->>'quantity')::integer, 1),
+        'discountCents', coalesce((x->>'discountCents')::bigint, 0),
+        'deliveryDays', coalesce((x->>'deliveryDays')::integer, 0),
+        'sortOrder', coalesce((x->>'sortOrder')::integer, 100)
+      ) order by coalesce((x->>'sortOrder')::integer, 100), x->>'code')
+      from jsonb_array_elements(coalesce(p_payload->'items', '[]'::jsonb)) x),
+      '[]'::jsonb
+    ),
+    'programs', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+        'description', x->>'description',
+        'priceCents', nullif(x->>'priceCents', '')::bigint,
+        'sortOrder', coalesce((x->>'sortOrder')::integer, 100)
+      ) order by coalesce((x->>'sortOrder')::integer, 100), x->>'description')
+      from jsonb_array_elements(coalesce(p_payload->'programs', '[]'::jsonb)) x),
+      '[]'::jsonb
+    )
+  );
+$$;
+
+-- Snapshot imutavel da versao atual (colunas + filhos). O jsonb resultante e
+-- copiado para exam_quote_revisions.snapshot e nunca recalculado depois.
+create or replace function public.exam_quote_snapshot(p_quote public.exam_quotes)
+returns jsonb
+language sql
+stable
+set search_path = ''
+as $$
+  select to_jsonb(p_quote) || jsonb_build_object(
+    'items', coalesce(
+      (select jsonb_agg(to_jsonb(i) order by i.sort_order, i.created_at)
+       from public.exam_quote_items i where i.quote_id = p_quote.id),
+      '[]'::jsonb
+    ),
+    'programs', coalesce(
+      (select jsonb_agg(to_jsonb(pr) order by pr.sort_order, pr.created_at)
+       from public.exam_quote_programs pr where pr.quote_id = p_quote.id),
+      '[]'::jsonb
+    )
+  );
+$$;
+
+create or replace function public.replace_exam_quote_children(p_quote_id uuid, p_payload jsonb)
+returns void
 language plpgsql
 security definer
 set search_path = ''
 as $$
-declare
-  v_quote_id uuid;
-  v_status public.exam_quote_status;
-  v_reason text;
 begin
-  if tg_op = 'DELETE' then
-    v_quote_id := old.quote_id;
-  else
-    v_quote_id := new.quote_id;
-  end if;
+  delete from public.exam_quote_items where quote_id = p_quote_id;
 
-  select q.status into v_status from public.exam_quotes q where q.id = v_quote_id;
-  if v_status in ('issued', 'approved') then
-    v_reason := nullif(btrim(coalesce(current_setting('efetiva.revision_reason', true), '')), '');
-    if v_reason is null then
-      raise exception 'Itens e programas de proposta emitida so podem mudar em uma revisao explicita.'
-        using errcode = '42501';
-    end if;
-  end if;
+  insert into public.exam_quote_items(
+    quote_id, catalog_item_id, code, description, category,
+    unit_price_cents, quantity, discount_cents, delivery_days, sort_order
+  )
+  select
+    p_quote_id,
+    case
+      when x->>'catalogItemId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        then (x->>'catalogItemId')::uuid
+      else null
+    end,
+    x->>'code',
+    x->>'description',
+    coalesce((x->>'category')::public.exam_category, 'outros'),
+    coalesce((x->>'unitPriceCents')::bigint, 0),
+    coalesce((x->>'quantity')::integer, 1),
+    coalesce((x->>'discountCents')::bigint, 0),
+    coalesce((x->>'deliveryDays')::integer, 0),
+    coalesce((x->>'sortOrder')::integer, 100)
+  from jsonb_array_elements(coalesce(p_payload->'items', '[]'::jsonb)) x;
 
-  if tg_op = 'DELETE' then
-    return old;
-  end if;
-  return new;
+  delete from public.exam_quote_programs where quote_id = p_quote_id;
+
+  insert into public.exam_quote_programs(quote_id, description, price_cents, sort_order)
+  select
+    p_quote_id,
+    x->>'description',
+    nullif(x->>'priceCents', '')::bigint,
+    coalesce((x->>'sortOrder')::integer, 100)
+  from jsonb_array_elements(coalesce(p_payload->'programs', '[]'::jsonb)) x;
 end;
 $$;
 
-revoke all on function public.guard_exam_quote_child_mutation() from public, anon, authenticated;
-create trigger trg_exam_quote_items_guard before insert or update or delete on public.exam_quote_items
-for each row execute function public.guard_exam_quote_child_mutation();
-create trigger trg_exam_quote_programs_guard before insert or update or delete on public.exam_quote_programs
-for each row execute function public.guard_exam_quote_child_mutation();
+-- ---------------------------------------------------------------------------
+-- Server-side numbering
+-- ---------------------------------------------------------------------------
 
 create or replace function public.assign_exam_quote_number()
 returns trigger
@@ -384,26 +567,25 @@ declare
   v_pattern text;
   v_sequence bigint;
 begin
-  -- O numero definitivo e sempre gerado no servidor. Somente uma operacao
-  -- privilegiada de importacao pode informar numero manual, e para isso precisa
-  -- ligar explicitamente a GUC transacional abaixo. Sem isso, valores enviados
-  -- pelo cliente sao sobrescritos, impedindo numeracao manual ou duplicada.
-  if new.number is not null and new.number_sequence is not null
-     and current_setting('efetiva.allow_manual_number', true) = 'on' then
-    return new;
-  end if;
-
+  -- O numero definitivo e sempre gerado no servidor. Qualquer valor de
+  -- number/number_sequence enviado pelo cliente e ignorado.
   select coalesce(s.number_pattern, 'ORC-EX-{YYYY}-{SEQ:4}')
     into v_pattern
     from public.exam_quote_settings s
    where s.id = 'default';
   v_pattern := coalesce(v_pattern, 'ORC-EX-{YYYY}-{SEQ:4}');
 
-  v_sequence := public.next_exam_quote_sequence(new.number_year);
+  new.number_year := extract(year from new.issue_date)::integer;
   new.version := 1;
-  new.number_sequence := v_sequence;
   new.number_pattern := v_pattern;
-  new.number := public.render_exam_quote_number(v_pattern, new.number_year, extract(month from new.issue_date)::integer, v_sequence);
+  v_sequence := public.next_exam_quote_sequence(new.number_year);
+  new.number_sequence := v_sequence;
+  new.number := public.render_exam_quote_number(
+    v_pattern,
+    new.number_year,
+    extract(month from new.issue_date)::integer,
+    v_sequence
+  );
   return new;
 end;
 $$;
@@ -412,46 +594,59 @@ revoke all on function public.assign_exam_quote_number() from public, anon, auth
 create trigger trg_exam_quotes_assign_number before insert on public.exam_quotes
 for each row execute function public.assign_exam_quote_number();
 
--- Numeracao e versao sao imutaveis por update comum. A versao e alterada
--- internamente por snapshot_exam_quote_revision(), que roda depois deste guard.
-create or replace function public.guard_exam_quote_number_update()
+-- ---------------------------------------------------------------------------
+-- Defense-in-depth guards
+--
+-- Escrita direta do cliente e proibida por ACL (sem grants de INSERT/UPDATE/
+-- DELETE) e tambem barrada aqui. As RPCs SECURITY DEFINER rodam como o owner e
+-- passam pelas guardas.
+-- ---------------------------------------------------------------------------
+
+create or replace function public.guard_exam_quote_client_write()
 returns trigger
 language plpgsql
-security definer
 set search_path = ''
 as $$
 begin
-  if current_setting('efetiva.allow_manual_number', true) = 'on' then
-    return new;
+  if public.exam_quote_is_client_role() then
+    raise exception 'Escritas em orcamentos devem usar as RPCs oficiais.'
+      using errcode = '42501';
   end if;
-  if new.number is distinct from old.number
-     or new.number_sequence is distinct from old.number_sequence
-     or new.number_year is distinct from old.number_year
-     or new.number_pattern is distinct from old.number_pattern
-     or new.version is distinct from old.version then
-    raise exception 'Numeracao e versao do orcamento sao imutaveis.' using errcode = '42501';
+  if tg_op = 'DELETE' then
+    return old;
   end if;
   return new;
 end;
 $$;
 
-revoke all on function public.guard_exam_quote_number_update() from public, anon, authenticated;
+create trigger trg_exam_quotes_guard_client before insert or update or delete on public.exam_quotes
+for each row execute function public.guard_exam_quote_client_write();
+
+create or replace function public.guard_exam_quote_number_update()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.number is distinct from old.number
+     or new.number_sequence is distinct from old.number_sequence
+     or new.number_year is distinct from old.number_year
+     or new.number_pattern is distinct from old.number_pattern
+     or new.version is distinct from old.version then
+    if public.exam_quote_is_client_role() then
+      raise exception 'Numeracao e versao do orcamento sao imutaveis.' using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
 create trigger trg_exam_quotes_guard_number before update on public.exam_quotes
 for each row execute function public.guard_exam_quote_number_update();
 
--- ---------------------------------------------------------------------------
--- Status transitions
---
--- Espelha as transicoes permitidas no repositorio do frontend. Sem este guard,
--- um PATCH direto poderia devolver uma proposta emitida para 'draft' e depois
--- exclui-la (a policy de delete so permite rascunhos), destruindo o historico.
--- Ordem: aprovado -> cancelado; emitido -> aprovado/rejeitado/cancelado;
--- rascunho -> emitido/cancelado. Cancelado, rejeitado e aprovado sao terminais.
--- ---------------------------------------------------------------------------
 create or replace function public.guard_exam_quote_status_transition()
 returns trigger
 language plpgsql
-security definer
 set search_path = ''
 as $$
 begin
@@ -469,53 +664,374 @@ begin
 end;
 $$;
 
-revoke all on function public.guard_exam_quote_status_transition() from public, anon, authenticated;
 create trigger trg_exam_quotes_guard_status before update on public.exam_quotes
 for each row execute function public.guard_exam_quote_status_transition();
 
-create or replace function public.snapshot_exam_quote_revision()
+create or replace function public.guard_exam_quote_child_write()
 returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if public.exam_quote_is_client_role() then
+    raise exception 'Itens e programas so podem mudar pelas RPCs oficiais.'
+      using errcode = '42501';
+  end if;
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger trg_exam_quote_items_guard before insert or update or delete on public.exam_quote_items
+for each row execute function public.guard_exam_quote_child_write();
+create trigger trg_exam_quote_programs_guard before insert or update or delete on public.exam_quote_programs
+for each row execute function public.guard_exam_quote_child_write();
+
+create or replace function public.guard_exam_quote_revision_write()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  raise exception 'Revisoes sao registradas somente pelo servidor.' using errcode = '42501';
+end;
+$$;
+
+create trigger trg_exam_quote_revisions_guard before update or delete on public.exam_quote_revisions
+for each row execute function public.guard_exam_quote_revision_write();
+
+-- ---------------------------------------------------------------------------
+-- Official RPCs
+-- ---------------------------------------------------------------------------
+
+create or replace function public.submit_exam_quote(
+  p_quote_id uuid,
+  p_expected_version integer,
+  p_status public.exam_quote_status,
+  p_revision_reason text,
+  p_payload jsonb
+)
+returns public.exam_quotes
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
-  v_reason text;
+  v_quote public.exam_quotes;
+  v_existing public.exam_quotes;
+  v_reason text := nullif(btrim(coalesce(p_revision_reason, '')), '');
+  v_changed boolean;
+  v_terminal_target boolean;
   v_snapshot jsonb;
+  v_has_items boolean;
 begin
-  if old.status not in ('issued', 'approved') then
-    return new;
+  if not coalesce(public.is_internal_user(), false) then
+    raise exception 'Usuario interno ativo obrigatorio.' using errcode = '42501';
   end if;
-  -- O trigger de auditoria roda antes deste e sempre altera updated_at/updated_by.
-  -- Comparar o restante evita criar revisao quando nada de negocio mudou.
-  if (to_jsonb(new) - 'updated_at' - 'updated_by') = (to_jsonb(old) - 'updated_at' - 'updated_by') then
-    return new;
+  if p_payload is null or jsonb_typeof(p_payload) <> 'object' then
+    raise exception 'Payload do orcamento invalido.' using errcode = '22023';
   end if;
 
-  v_reason := nullif(btrim(coalesce(current_setting('efetiva.revision_reason', true), '')), '');
-  if v_reason is null then
-    v_reason := 'Revisao de proposta emitida.';
+  -- -----------------------------------------------------------------------
+  -- Criacao
+  -- -----------------------------------------------------------------------
+  if p_quote_id is null then
+    if p_status not in ('draft', 'issued') then
+      raise exception 'Um novo orcamento so pode ser criado como rascunho ou emitido.'
+        using errcode = '42501';
+    end if;
+
+    v_has_items := jsonb_array_length(coalesce(p_payload->'items', '[]'::jsonb)) > 0;
+    if p_status = 'issued' and not v_has_items then
+      raise exception 'Nao e possivel emitir um orcamento sem exames.' using errcode = '22023';
+    end if;
+
+    insert into public.exam_quotes(
+      status, pricing_mode, client_id, client_legal_name, client_tax_id, client_email,
+      client_phone, client_address, issue_date, validity_days, due_date,
+      commercial_owner, title, intro_text, notes, discount_cents, addition_cents,
+      discount_reason, payment_methods, billing_terms, special_conditions,
+      service_hours, scheduling_phone, scheduling_email, additional_notes,
+      include_institutional_page
+    )
+    values (
+      'draft',
+      coalesce((p_payload->>'pricingMode')::public.exam_quote_pricing_mode, 'quantitative'),
+      case
+        when p_payload->'client'->>'clientId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+          then (p_payload->'client'->>'clientId')::uuid
+        else null
+      end,
+      p_payload->'client'->>'legalName',
+      nullif(p_payload->'client'->>'taxId', ''),
+      nullif(p_payload->'client'->>'email', ''),
+      nullif(p_payload->'client'->>'phone', ''),
+      nullif(p_payload->'client'->>'address', ''),
+      (p_payload->>'issueDate')::date,
+      coalesce((p_payload->>'validityDays')::integer, 30),
+      (p_payload->>'issueDate')::date + coalesce((p_payload->>'validityDays')::integer, 30),
+      p_payload->>'commercialOwner',
+      p_payload->>'title',
+      nullif(p_payload->>'introText', ''),
+      nullif(p_payload->>'notes', ''),
+      coalesce((p_payload->>'discountCents')::bigint, 0),
+      coalesce((p_payload->>'additionCents')::bigint, 0),
+      nullif(p_payload->>'discountReason', ''),
+      coalesce(
+        array(select jsonb_array_elements_text(coalesce(p_payload->'paymentMethods', '[]'::jsonb)))::public.exam_quote_payment_method[],
+        array['cash','pix','invoice']::public.exam_quote_payment_method[]
+      ),
+      nullif(p_payload->>'billingTerms', ''),
+      nullif(p_payload->>'specialConditions', ''),
+      nullif(p_payload->>'serviceHours', ''),
+      nullif(p_payload->>'schedulingPhone', ''),
+      nullif(p_payload->>'schedulingEmail', ''),
+      nullif(p_payload->>'additionalNotes', ''),
+      coalesce((p_payload->>'includeInstitutionalPage')::boolean, false)
+    )
+    returning * into v_quote;
+
+    perform public.replace_exam_quote_children(v_quote.id, p_payload);
+
+    if p_status = 'issued' then
+      update public.exam_quotes
+         set status = 'issued', issued_at = now()
+       where id = v_quote.id
+       returning * into v_quote;
+    end if;
+
+    return v_quote;
   end if;
 
-  select to_jsonb(old) || jsonb_build_object(
-    'items', coalesce((select jsonb_agg(to_jsonb(i) order by i.sort_order, i.created_at) from public.exam_quote_items i where i.quote_id = old.id), '[]'::jsonb),
-    'programs', coalesce((select jsonb_agg(to_jsonb(p) order by p.sort_order, p.created_at) from public.exam_quote_programs p where p.quote_id = old.id), '[]'::jsonb)
-  ) into v_snapshot;
+  -- -----------------------------------------------------------------------
+  -- Atualizacao / revisao / transicao
+  -- -----------------------------------------------------------------------
+  select * into v_existing from public.exam_quotes where id = p_quote_id for update;
+  if not found then
+    raise exception 'Orcamento nao encontrado.' using errcode = 'P0002';
+  end if;
+  if p_expected_version is not null and v_existing.version <> p_expected_version then
+    raise exception 'Orcamento alterado em outra sessao (versao %). Recarregue antes de salvar.', v_existing.version
+      using errcode = '40001';
+  end if;
 
-  insert into public.exam_quote_revisions(quote_id, version, reason, snapshot, created_by)
-  values (old.id, old.version, v_reason, v_snapshot, auth.uid());
+  if p_status <> v_existing.status then
+    if not (
+      (v_existing.status = 'draft' and p_status in ('issued', 'cancelled'))
+      or (v_existing.status = 'issued' and p_status in ('approved', 'rejected', 'cancelled'))
+      or (v_existing.status = 'approved' and p_status = 'cancelled')
+      or (v_existing.status = 'rejected' and p_status = 'cancelled')
+    ) then
+      raise exception 'Transicao de status nao permitida (% -> %).', v_existing.status, p_status
+        using errcode = '42501';
+    end if;
+  end if;
 
-  new.version := old.version + 1;
-  return new;
+  v_changed := public.exam_quote_content_signature(v_existing)
+    is distinct from public.exam_quote_payload_signature(p_payload);
+  v_terminal_target := p_status in ('approved', 'rejected', 'cancelled');
+
+  -- Transicao para um estado terminal muda apenas a situacao. O payload nao e
+  -- aplicado, para que um cancelamento ou rejeicao nao arraste edicoes nao
+  -- intencionais para uma proposta que ficara encerrada.
+  if v_terminal_target and p_status <> v_existing.status then
+    v_changed := false;
+  end if;
+
+  -- Approved, rejected e cancelled sao imutaveis. Reabrir exige duplicar.
+  if v_changed and v_existing.status in ('approved', 'rejected', 'cancelled') then
+    raise exception 'Proposta % nao pode ser alterada. Duplique para iniciar uma nova proposta.', v_existing.status
+      using errcode = '42501';
+  end if;
+
+  -- Revisao de proposta emitida: snapshot da versao anterior antes de substituir
+  -- os dados comerciais. O motivo e obrigatorio e a versao e incrementada no
+  -- servidor.
+  if v_changed and v_existing.status = 'issued' then
+    if v_reason is null or char_length(v_reason) < 5 then
+      raise exception 'Informe o motivo da revisao (minimo 5 caracteres).' using errcode = '22023';
+    end if;
+    v_snapshot := public.exam_quote_snapshot(v_existing);
+    insert into public.exam_quote_revisions(quote_id, version, reason, snapshot, created_by)
+    values (v_existing.id, v_existing.version, v_reason, v_snapshot, auth.uid());
+  end if;
+
+  if p_status = 'issued' then
+    if v_changed then
+      v_has_items := jsonb_array_length(coalesce(p_payload->'items', '[]'::jsonb)) > 0;
+      if not v_has_items then
+        raise exception 'Nao e possivel emitir um orcamento sem exames.' using errcode = '22023';
+      end if;
+    elsif not exists (select 1 from public.exam_quote_items i where i.quote_id = v_existing.id) then
+      raise exception 'Nao e possivel emitir um orcamento sem exames.' using errcode = '22023';
+    end if;
+  end if;
+
+  if v_changed then
+    update public.exam_quotes
+       set status = p_status,
+           pricing_mode = coalesce((p_payload->>'pricingMode')::public.exam_quote_pricing_mode, v_existing.pricing_mode),
+           client_id = case
+             when p_payload->'client'->>'clientId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+               then (p_payload->'client'->>'clientId')::uuid
+             else null
+           end,
+           client_legal_name = p_payload->'client'->>'legalName',
+           client_tax_id = nullif(p_payload->'client'->>'taxId', ''),
+           client_email = nullif(p_payload->'client'->>'email', ''),
+           client_phone = nullif(p_payload->'client'->>'phone', ''),
+           client_address = nullif(p_payload->'client'->>'address', ''),
+           issue_date = (p_payload->>'issueDate')::date,
+           validity_days = coalesce((p_payload->>'validityDays')::integer, v_existing.validity_days),
+           due_date = (p_payload->>'issueDate')::date + coalesce((p_payload->>'validityDays')::integer, v_existing.validity_days),
+           commercial_owner = p_payload->>'commercialOwner',
+           title = p_payload->>'title',
+           intro_text = nullif(p_payload->>'introText', ''),
+           notes = nullif(p_payload->>'notes', ''),
+           discount_cents = coalesce((p_payload->>'discountCents')::bigint, 0),
+           addition_cents = coalesce((p_payload->>'additionCents')::bigint, 0),
+           discount_reason = nullif(p_payload->>'discountReason', ''),
+           payment_methods = coalesce(
+             array(select jsonb_array_elements_text(coalesce(p_payload->'paymentMethods', '[]'::jsonb)))::public.exam_quote_payment_method[],
+             v_existing.payment_methods
+           ),
+           billing_terms = nullif(p_payload->>'billingTerms', ''),
+           special_conditions = nullif(p_payload->>'specialConditions', ''),
+           service_hours = nullif(p_payload->>'serviceHours', ''),
+           scheduling_phone = nullif(p_payload->>'schedulingPhone', ''),
+           scheduling_email = nullif(p_payload->>'schedulingEmail', ''),
+           additional_notes = nullif(p_payload->>'additionalNotes', ''),
+           include_institutional_page = coalesce((p_payload->>'includeInstitutionalPage')::boolean, false),
+           version = v_existing.version + case
+             when v_existing.status = 'issued' then 1 else 0
+           end,
+           issued_at = case when p_status = 'issued' then coalesce(v_existing.issued_at, now()) else v_existing.issued_at end,
+           approved_at = case when p_status = 'approved' then coalesce(v_existing.approved_at, now()) else v_existing.approved_at end,
+           cancelled_at = case when p_status = 'cancelled' then coalesce(v_existing.cancelled_at, now()) else v_existing.cancelled_at end
+     where id = v_existing.id
+     returning * into v_quote;
+
+    perform public.replace_exam_quote_children(v_quote.id, p_payload);
+  elsif p_status <> v_existing.status then
+    update public.exam_quotes
+       set status = p_status,
+           issued_at = case when p_status = 'issued' then coalesce(v_existing.issued_at, now()) else v_existing.issued_at end,
+           approved_at = case when p_status = 'approved' then coalesce(v_existing.approved_at, now()) else v_existing.approved_at end,
+           cancelled_at = case when p_status = 'cancelled' then coalesce(v_existing.cancelled_at, now()) else v_existing.cancelled_at end
+     where id = v_existing.id
+     returning * into v_quote;
+  else
+    v_quote := v_existing;
+  end if;
+
+  return v_quote;
 end;
 $$;
 
-revoke all on function public.snapshot_exam_quote_revision() from public, anon, authenticated;
-create trigger trg_exam_quotes_snapshot before update on public.exam_quotes
-for each row execute function public.snapshot_exam_quote_revision();
+create or replace function public.delete_exam_quote_draft(p_quote_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_status public.exam_quote_status;
+begin
+  if not coalesce(public.is_internal_user(), false) then
+    raise exception 'Usuario interno ativo obrigatorio.' using errcode = '42501';
+  end if;
 
-create trigger trg_exam_quotes_audit before insert or update on public.exam_quotes
-for each row execute function public.set_audit_fields();
+  select status into v_status from public.exam_quotes where id = p_quote_id for update;
+  if not found then
+    raise exception 'Orcamento nao encontrado.' using errcode = 'P0002';
+  end if;
+  if v_status <> 'draft' then
+    raise exception 'Somente rascunhos podem ser excluidos. Cancele a proposta emitida para preservar o historico.'
+      using errcode = '42501';
+  end if;
+
+  delete from public.exam_quotes where id = p_quote_id;
+end;
+$$;
+
+create or replace function public.duplicate_exam_quote(p_quote_id uuid)
+returns public.exam_quotes
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_source public.exam_quotes;
+  v_copy public.exam_quotes;
+begin
+  if not coalesce(public.is_internal_user(), false) then
+    raise exception 'Usuario interno ativo obrigatorio.' using errcode = '42501';
+  end if;
+
+  select * into v_source from public.exam_quotes where id = p_quote_id;
+  if not found then
+    raise exception 'Orcamento nao encontrado para duplicar.' using errcode = 'P0002';
+  end if;
+
+  insert into public.exam_quotes(
+    status, pricing_mode, client_id, client_legal_name, client_tax_id, client_email,
+    client_phone, client_address, issue_date, validity_days, due_date,
+    commercial_owner, title, intro_text, notes, discount_cents, addition_cents,
+    discount_reason, payment_methods, billing_terms, special_conditions,
+    service_hours, scheduling_phone, scheduling_email, additional_notes,
+    include_institutional_page
+  )
+  values (
+    'draft', v_source.pricing_mode, v_source.client_id, v_source.client_legal_name,
+    v_source.client_tax_id, v_source.client_email, v_source.client_phone,
+    v_source.client_address, current_date, v_source.validity_days,
+    current_date + v_source.validity_days, v_source.commercial_owner,
+    left(v_source.title || ' (copia)', 200), v_source.intro_text, v_source.notes,
+    v_source.discount_cents, v_source.addition_cents, v_source.discount_reason,
+    v_source.payment_methods, v_source.billing_terms, v_source.special_conditions,
+    v_source.service_hours, v_source.scheduling_phone, v_source.scheduling_email,
+    v_source.additional_notes, v_source.include_institutional_page
+  )
+  returning * into v_copy;
+
+  insert into public.exam_quote_items(
+    quote_id, catalog_item_id, code, description, category, unit_price_cents,
+    quantity, discount_cents, delivery_days, sort_order
+  )
+  select v_copy.id, i.catalog_item_id, i.code, i.description, i.category,
+         i.unit_price_cents, i.quantity, i.discount_cents, i.delivery_days, i.sort_order
+    from public.exam_quote_items i
+   where i.quote_id = v_source.id;
+
+  insert into public.exam_quote_programs(quote_id, description, price_cents, sort_order)
+  select v_copy.id, pr.description, pr.price_cents, pr.sort_order
+    from public.exam_quote_programs pr
+   where pr.quote_id = v_source.id;
+
+  return v_copy;
+end;
+$$;
+
+revoke all on function public.submit_exam_quote(uuid, integer, public.exam_quote_status, text, jsonb) from public, anon, authenticated;
+revoke all on function public.delete_exam_quote_draft(uuid) from public, anon, authenticated;
+revoke all on function public.duplicate_exam_quote(uuid) from public, anon, authenticated;
+revoke all on function public.replace_exam_quote_children(uuid, jsonb) from public, anon, authenticated;
+revoke all on function public.exam_quote_content_signature(public.exam_quotes) from public, anon, authenticated;
+revoke all on function public.exam_quote_payload_signature(jsonb) from public, anon, authenticated;
+revoke all on function public.exam_quote_snapshot(public.exam_quotes) from public, anon, authenticated;
+
+grant execute on function public.submit_exam_quote(uuid, integer, public.exam_quote_status, text, jsonb) to authenticated;
+grant execute on function public.delete_exam_quote_draft(uuid) to authenticated;
+grant execute on function public.duplicate_exam_quote(uuid) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- RLS and grants
+--
+-- O cliente so le. Escrita direta e negada por ACL e pelas guardas; as RPCs
+-- SECURITY DEFINER sao o unico caminho de escrita.
+-- ---------------------------------------------------------------------------
 
 alter table public.exam_quotes enable row level security;
 alter table public.exam_quotes force row level security;
@@ -526,35 +1042,40 @@ alter table public.exam_quote_programs force row level security;
 alter table public.exam_quote_revisions enable row level security;
 alter table public.exam_quote_revisions force row level security;
 
+-- Policies das tabelas de orcamento sao declaradas TO public de proposito.
+-- A barreira efetiva e a ACL: revoke all remove SELECT/INSERT/UPDATE/DELETE de
+-- public/anon/authenticated e apenas SELECT e reconcedido a authenticated. Como
+-- as RPCs SECURITY DEFINER podem ser executadas por um owner sem BYPASSRLS em
+-- uma instalacao endurecida, a policy precisa valer tambem para esse owner;
+-- do contrario a propria RPC seria bloqueada pelo FORCE ROW LEVEL SECURITY.
+-- authenticated nao recebe grant de escrita, portanto TO public nao abre
+-- escrita direta para clientes.
 create policy exam_quotes_select_internal on public.exam_quotes
-for select to authenticated using (public.is_internal_user());
-create policy exam_quotes_insert_internal on public.exam_quotes
-for insert to authenticated with check (public.is_internal_user());
-create policy exam_quotes_update_internal on public.exam_quotes
-for update to authenticated using (public.is_internal_user()) with check (public.is_internal_user());
-create policy exam_quotes_delete_draft on public.exam_quotes
-for delete to authenticated using (public.is_internal_user() and status = 'draft');
+for select to public using (public.is_internal_user());
+create policy exam_quotes_insert_system on public.exam_quotes
+for insert to public with check (public.is_internal_user());
+create policy exam_quotes_update_system on public.exam_quotes
+for update to public using (public.is_internal_user()) with check (public.is_internal_user());
+create policy exam_quotes_delete_system on public.exam_quotes
+for delete to public using (public.is_internal_user());
 
-create policy exam_quote_items_internal on public.exam_quote_items
-for all to authenticated
-using (public.is_internal_user() and exists (select 1 from public.exam_quotes q where q.id = quote_id))
-with check (public.is_internal_user() and exists (select 1 from public.exam_quotes q where q.id = quote_id));
-create policy exam_quote_programs_internal on public.exam_quote_programs
-for all to authenticated
-using (public.is_internal_user() and exists (select 1 from public.exam_quotes q where q.id = quote_id))
-with check (public.is_internal_user() and exists (select 1 from public.exam_quotes q where q.id = quote_id));
+create policy exam_quote_items_select_internal on public.exam_quote_items
+for select to public using (public.is_internal_user());
+create policy exam_quote_items_write_system on public.exam_quote_items
+for all to public using (public.is_internal_user()) with check (public.is_internal_user());
+create policy exam_quote_programs_select_internal on public.exam_quote_programs
+for select to public using (public.is_internal_user());
+create policy exam_quote_programs_write_system on public.exam_quote_programs
+for all to public using (public.is_internal_user()) with check (public.is_internal_user());
 create policy exam_quote_revisions_select_internal on public.exam_quote_revisions
-for select to authenticated using (public.is_internal_user());
--- Inserts only happen through snapshot_exam_quote_revision(); direct writes are
--- blocked by the absence of an insert grant. The policy exists so the
--- security-definer trigger can insert while FORCE RLS is enabled.
+for select to public using (public.is_internal_user());
 create policy exam_quote_revisions_insert_system on public.exam_quote_revisions
-for insert to authenticated with check (public.is_internal_user());
+for insert to public with check (public.is_internal_user());
 
-revoke all on public.exam_quotes, public.exam_quote_items, public.exam_quote_programs, public.exam_quote_revisions from public, anon, authenticated;
-grant select, insert, update, delete on public.exam_quotes to authenticated;
-grant select, insert, update, delete on public.exam_quote_items, public.exam_quote_programs to authenticated;
-grant select on public.exam_quote_revisions to authenticated;
+revoke all on public.exam_quotes, public.exam_quote_items, public.exam_quote_programs, public.exam_quote_revisions
+  from public, anon, authenticated;
+grant select on public.exam_quotes, public.exam_quote_items, public.exam_quote_programs, public.exam_quote_revisions
+  to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Seed: 14 example exams. Prices and delivery windows are references subject
@@ -605,11 +1126,11 @@ on conflict (id) do nothing;
 -- ---------------------------------------------------------------------------
 -- Storage intentionally deferred.
 --
--- O modulo ainda grava logo e imagens como data URL no proprio registro de
--- configuracoes; nenhum arquivo e enviado ao Supabase Storage. Criar o bucket
--- privado agora produziria infraestrutura sem uso. O bucket
--- 'exam-quote-branding' e suas policies serao adicionados na mesma migration
--- que implementar upload/download server-side.
+-- Logo e imagens institucionais usam data URL no proprio banco (colunas
+-- logo_data_url e exam_quote_images.data_url), eliminando a divergencia entre
+-- o modelo do aplicativo e caminhos de Storage. Nenhum bucket e criado. Se o
+-- volume de imagens crescer, a estrategia recomendada e um bucket privado com
+-- upload server-side e URLs assinadas, documentada em docs/61.
 -- ---------------------------------------------------------------------------
 
 commit;

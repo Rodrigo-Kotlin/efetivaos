@@ -1108,3 +1108,14 @@ isolado; implementar repositório Supabase antes de qualquer publicação.
 Relatório em `docs/60-efetivaos-orcamentos-exames-02-homologacao.md`; decisão
 DEC-081. Não iniciar a publicação automaticamente.
 
+---
+
+### Gate EFETIVAOS-ORCAMENTOS-EXAMES-03 - persistencia Supabase e readiness
+
+**Status:** COMPLETED_WITH_FINDINGS localmente; bloqueado para producao.
+
+O repositorio Supabase, a migration endurecida, o mapeamento de snapshots e o checklist
+comparativo do PDF foram implementados. A migration nao foi aplicada e os testes RLS,
+RPC, concorrencia e grants reais aguardam banco isolado. Auditoria npm continua com
+vulnerabilidades produtivas preexistentes; testes globais mantem tres falhas fora do
+escopo do modulo. Relatorio: `docs/61-efetivaos-orcamentos-exames-03-supabase-readiness.md`.

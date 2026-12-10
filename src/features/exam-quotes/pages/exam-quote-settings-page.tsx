@@ -7,6 +7,7 @@ import { ErrorState, PageHeader, TableSkeleton, textareaClassName } from '@/comp
 import { Button } from '@/components/ui/button'
 import { DemoModeNotice } from '@/features/exam-quotes/components/demo-mode-notice'
 import { isValidNumberPattern, NUMBER_PATTERN_TOKENS, renderNumberPattern } from '@/features/exam-quotes/lib/numbering'
+import { isExamQuoteDemoMode } from '@/features/exam-quotes/repository/repository-mode'
 import {
   useExamQuoteSettings,
   useResetExamQuoteDemoData,
@@ -35,7 +36,7 @@ function SettingsForm({
 }: {
   settings: ExamQuoteSettings
   onSave: (settings: ExamQuoteSettings) => Promise<void>
-  onReset: () => void
+  onReset?: () => void
   pending: boolean
   resetting: boolean
 }) {
@@ -251,8 +252,12 @@ function SettingsForm({
 
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={() => void submit()} disabled={pending}><Save className="size-4" /> Salvar configurações</Button>
-        <Button variant="outline" onClick={onReset} disabled={resetting}><RotateCcw className="size-4" /> Restaurar dados de demonstração</Button>
-        <span className="text-xs text-slate-500">A restauração recria catálogo, configurações e orçamentos de exemplo neste navegador.</span>
+        {onReset && (
+          <>
+            <Button variant="outline" onClick={onReset} disabled={resetting}><RotateCcw className="size-4" /> Restaurar dados de demonstração</Button>
+            <span className="text-xs text-slate-500">A restauração recria catálogo, configurações e orçamentos de exemplo neste navegador.</span>
+          </>
+        )}
       </div>
     </div>
   )
@@ -287,13 +292,13 @@ export default function ExamQuoteSettingsPage() {
           await saveMutation.mutateAsync(settings)
           toast.success('Configurações salvas.')
         }}
-        onReset={() => {
+        onReset={isExamQuoteDemoMode() ? () => {
           if (!window.confirm('Restaurar todos os dados de demonstração deste navegador? Os orçamentos locais serão substituídos.')) return
           resetMutation.mutate(undefined, {
             onSuccess: () => toast.success('Dados de demonstração restaurados.'),
             onError: (error) => toast.error(error instanceof Error ? error.message : 'Não foi possível restaurar.'),
           })
-        }}
+        } : undefined}
       />
     </div>
   )

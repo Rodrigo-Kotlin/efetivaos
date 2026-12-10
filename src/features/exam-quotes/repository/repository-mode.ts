@@ -1,17 +1,46 @@
+import { isSupabaseConfigured } from '@/lib/env'
+
 // ---------------------------------------------------------------------------
-// Repository mode marker.
+// Repository mode resolver.
 //
-// The exam quote module is currently backed by a browser-only demonstration
-// repository. When a Supabase repository is introduced, this marker must be
-// switched explicitly in the same change that starts persisting on the server.
-// Keeping it in one place prevents a production-looking screen from silently
-// saving to localStorage.
+// The exam quote module must never fall back silently to localStorage when a
+// server repository was expected. Three explicit modes exist:
+//
+//   supabase   - authoritative server persistence (requires VITE_SUPABASE_*).
+//   local-demo - browser-only demonstration data (development/tests only).
+//   unavailable- no persistence available; every operation fails loudly.
+//
+// VITE_EXAM_QUOTE_REPOSITORY can pin a mode. The Playwright homologation
+// harness pins `local-demo` because it installs fake Supabase credentials.
 // ---------------------------------------------------------------------------
 
-export const EXAM_QUOTE_REPOSITORY_MODE = 'local-demo' as const
+export type ExamQuoteRepositoryMode = 'supabase' | 'local-demo' | 'unavailable'
 
-export type ExamQuoteRepositoryMode = typeof EXAM_QUOTE_REPOSITORY_MODE
+function resolveMode(): ExamQuoteRepositoryMode {
+  const explicit = import.meta.env.VITE_EXAM_QUOTE_REPOSITORY?.trim()
+
+  if (explicit === 'local-demo') return 'local-demo'
+  if (explicit === 'unavailable') return 'unavailable'
+  if (explicit === 'supabase') return isSupabaseConfigured ? 'supabase' : 'unavailable'
+
+  if (isSupabaseConfigured) return 'supabase'
+  return import.meta.env.DEV ? 'local-demo' : 'unavailable'
+}
+
+export const EXAM_QUOTE_REPOSITORY_MODE: ExamQuoteRepositoryMode = resolveMode()
 
 export function isExamQuoteDemoMode(): boolean {
   return EXAM_QUOTE_REPOSITORY_MODE === 'local-demo'
+}
+
+export function isExamQuoteRepositoryUnavailable(): boolean {
+  return EXAM_QUOTE_REPOSITORY_MODE === 'unavailable'
+}
+
+export function requireExamQuoteRepository(): void {
+  if (EXAM_QUOTE_REPOSITORY_MODE === 'unavailable') {
+    throw new Error(
+      'Persistência dos orçamentos de exames indisponível. Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY para gravar no servidor.',
+    )
+  }
 }
