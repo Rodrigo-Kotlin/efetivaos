@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { EmptyState, ErrorState, PageHeader, TableShell, TableSkeleton, selectClassName, textareaClassName } from '@/components/shared/operational-ui'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { DemoModeNotice } from '@/features/exam-quotes/components/demo-mode-notice'
 import { MoneyInput } from '@/features/exam-quotes/components/money-input'
 import { EXAM_CATEGORY_LABELS } from '@/features/exam-quotes/lib/format'
 import { formatCents } from '@/features/exam-quotes/lib/money'
@@ -112,6 +113,8 @@ export default function ExamCatalogPage() {
           </>
         }
       />
+
+      <DemoModeNotice />
 
       <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
         Os valores semeados são referências de exemplo extraídas de um orçamento Efetiva disponível, não uma tabela

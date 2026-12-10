@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { PageHeader, selectClassName, textareaClassName } from '@/components/shared/operational-ui'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { DemoModeNotice } from '@/features/exam-quotes/components/demo-mode-notice'
 import { ExamQuotePreview } from '@/features/exam-quotes/components/exam-quote-preview'
 import { MoneyInput } from '@/features/exam-quotes/components/money-input'
 import { calculateTotals, itemNetCents } from '@/features/exam-quotes/lib/calculations'
@@ -307,6 +308,8 @@ export default function ExamQuoteForm({
           </>
         }
       />
+
+      <DemoModeNotice />
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <Badge variant={statusVariant(draft.status)}>{QUOTE_STATUS_LABELS[draft.status]}</Badge>

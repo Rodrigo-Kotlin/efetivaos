@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 
 import { ErrorState, PageHeader, TableSkeleton, textareaClassName } from '@/components/shared/operational-ui'
 import { Button } from '@/components/ui/button'
+import { DemoModeNotice } from '@/features/exam-quotes/components/demo-mode-notice'
 import { isValidNumberPattern, NUMBER_PATTERN_TOKENS, renderNumberPattern } from '@/features/exam-quotes/lib/numbering'
 import {
   useExamQuoteSettings,
@@ -276,6 +277,7 @@ export default function ExamQuoteSettingsPage() {
         description="Dados institucionais, textos padrão, numeração e imagens usados na prévia e no PDF."
         actions={<Button variant="ghost" onClick={() => navigate('/comercial/orcamentos-exames')}><ArrowLeft className="size-4" /> Voltar</Button>}
       />
+      <DemoModeNotice />
       <SettingsForm
         key={settingsQuery.data.updatedAt}
         settings={settingsQuery.data}

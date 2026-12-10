@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { EmptyState, ErrorState, PageHeader, TableSkeleton } from '@/components/shared/operational-ui'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { DemoModeNotice } from '@/features/exam-quotes/components/demo-mode-notice'
 import { ExamQuotePreview } from '@/features/exam-quotes/components/exam-quote-preview'
 import { effectiveStatus, effectiveStatusLabel } from '@/features/exam-quotes/lib/format'
 import { examQuotePdfFileName, downloadExamQuotePdf } from '@/features/exam-quotes/pdf/exam-quote-pdf'
@@ -68,6 +69,7 @@ export default function ExamQuotePreviewPage() {
             </>
           }
         />
+        <DemoModeNotice />
         <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 text-sm">
           <Badge variant={quote.status === 'approved' ? 'default' : 'outline'}>{effectiveStatusLabel(quote)}</Badge>
           <Badge variant="secondary">{effectiveStatus(quote) === 'expired' && quote.status !== 'cancelled' ? 'Validade encerrada' : `Versão ${quote.version}`}</Badge>

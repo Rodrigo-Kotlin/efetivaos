@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react'
 import { EmptyState, ErrorState, PageHeader, TableSkeleton, TableShell } from '@/components/shared/operational-ui'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { DemoModeNotice } from '@/features/exam-quotes/components/demo-mode-notice'
 import { calculateTotals } from '@/features/exam-quotes/lib/calculations'
 import { formatDate, formatDateTime } from '@/features/exam-quotes/lib/format'
 import { formatCents } from '@/features/exam-quotes/lib/money'
@@ -89,6 +90,8 @@ export default function ExamQuoteHistoryPage() {
           </>
         }
       />
+
+      <DemoModeNotice />
 
       <section className="mb-5 grid gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 sm:grid-cols-4">
         <div>

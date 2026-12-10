@@ -14,7 +14,7 @@ import {
   saveExamCatalogItem,
   saveExamQuote,
   saveExamQuoteSettings,
-} from '@/features/exam-quotes/repository/local-repository'
+} from '@/features/exam-quotes/repository'
 import { SAMPLE_CLIENT_OPTIONS } from '@/features/exam-quotes/seed/defaults'
 import type {
   ExamCatalogItem,

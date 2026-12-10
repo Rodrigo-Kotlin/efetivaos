@@ -7,6 +7,7 @@ import { PageHeader, TableShell, TableSkeleton, EmptyState, ErrorState } from '@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
+import { DemoModeNotice } from '@/features/exam-quotes/components/demo-mode-notice'
 import { calculateTotals } from '@/features/exam-quotes/lib/calculations'
 import { effectiveStatus, effectiveStatusLabel, formatDate } from '@/features/exam-quotes/lib/format'
 import { formatCents } from '@/features/exam-quotes/lib/money'
@@ -152,11 +153,7 @@ export default function ExamQuotesPage() {
         }
       />
 
-      <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-        <strong className="font-semibold">Modo demonstração local.</strong> Os dados desta tela ficam no navegador e não
-        alteram a base de produção. A emissão oficial depende da migração `20261209000100_create_exam_quotes.sql`,
-        preparada mas não aplicada.
-      </div>
+      <DemoModeNotice />
 
       <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
