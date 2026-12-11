@@ -49,8 +49,13 @@ npm run dev -- --host 127.0.0.1 --port 5199 --strictPort
 URL: `http://127.0.0.1:5199`  
 Modo: `local-demo` explícito.  
 Persistência: browser/localStorage de demonstração; nenhuma operação mutante
-foi direcionada ao Supabase produtivo. As chamadas de autenticação/profiling
-foram sintéticas e interceptadas pelo harness local.
+foi direcionada ao Supabase produtivo.
+
+Para facilitar a conferência pelo proprietário, o modo `local-demo` em
+desenvolvimento cria automaticamente uma sessão e um perfil sintéticos locais.
+Esse caminho exige simultaneamente `import.meta.env.DEV` e
+`VITE_EXAM_QUOTE_REPOSITORY=local-demo`; builds de produção e o modo `supabase`
+continuam exigindo Supabase Auth normalmente.
 
 O worktree principal não foi modificado.
 
