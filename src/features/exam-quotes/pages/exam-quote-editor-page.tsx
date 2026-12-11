@@ -18,6 +18,7 @@ import {
   useExamQuoteSettings,
   useSaveExamQuote,
 } from '@/features/exam-quotes/queries/exam-quote-queries'
+import { isExamQuoteConflictError, isExamQuoteTimeoutError } from '@/features/exam-quotes/repository/supabase-repository'
 import type { ExamQuote, ExamQuoteSaveInput, ExamQuoteSettings } from '@/features/exam-quotes/types'
 
 export default function ExamQuoteEditorPage() {
@@ -87,7 +88,22 @@ export default function ExamQuoteEditorPage() {
       toast.success(input.status === 'draft' ? 'Rascunho salvo.' : `Proposta ${saved.number} salva como ${input.status}.`)
       if (!quoteId) navigate(`/comercial/orcamentos-exames/${saved.id}`, { replace: true })
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Não foi possível salvar o orçamento.')
+      if (quoteId && (isExamQuoteTimeoutError(error) || isExamQuoteConflictError(error))) {
+        const [currentQuote] = await Promise.all([
+          quoteQuery.refetch(),
+          revisionsQuery.refetch(),
+        ])
+        if (isExamQuoteTimeoutError(error) && currentQuote.data && !currentQuote.error) {
+          toast.warning('A solicitação expirou. O estado atual foi recarregado; não repetimos automaticamente para evitar uma revisão duplicada.')
+          return
+        }
+        if (currentQuote.error) {
+          toast.error('Não foi possível confirmar o estado atual do orçamento. Atualize a página antes de tentar novamente.')
+          return
+        }
+        toast.error('O orçamento foi alterado em outra sessão. O estado atual foi recarregado; revise os dados antes de tentar novamente.')
+        return
+      }
       throw error
     }
   }

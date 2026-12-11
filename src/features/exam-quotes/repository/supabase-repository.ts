@@ -43,6 +43,35 @@ const QUOTE_COLUMNS = '*, exam_quote_items(*), exam_quote_programs(*)'
 
 type ServerError = { code?: string; message?: string; details?: string; hint?: string }
 
+export type ExamQuoteError = Error & {
+  code?: string
+  kind?: 'conflict' | 'timeout' | 'server'
+}
+
+export function isExamQuoteConflictError(error: unknown): boolean {
+  const candidate = error as Partial<ExamQuoteError> | null
+  return candidate?.code === '40001'
+}
+
+export function isExamQuoteTimeoutError(error: unknown): boolean {
+  const candidate = error as Partial<ExamQuoteError> | null
+  const message = candidate?.message?.toLowerCase() ?? ''
+  return (
+    candidate?.code === 'TIMEOUT' ||
+    message.includes('upstream request timeout') ||
+    message.includes('network request failed') ||
+    message.includes('failed to fetch') ||
+    message.includes('timeout')
+  )
+}
+
+function domainError(message: string, code?: string): ExamQuoteError {
+  const error = new Error(message) as ExamQuoteError
+  error.code = code
+  error.kind = code === '40001' ? 'conflict' : code === 'TIMEOUT' ? 'timeout' : 'server'
+  return error
+}
+
 function friendlyError(error: ServerError, operation: string): Error {
   const message = error.message?.trim()
   // PostgREST forwards SQLSTATE and the RAISE EXCEPTION message. Domain
@@ -55,7 +84,7 @@ function friendlyError(error: ServerError, operation: string): Error {
       error.code === '40001' ||
       error.code === 'P0002')
   ) {
-    return new Error(message)
+    return domainError(message, error.code)
   }
   if (error.code === '23505') {
     return new Error('Já existe um registro com este código ou numeração. Recarregue e tente novamente.')
@@ -67,6 +96,12 @@ function friendlyError(error: ServerError, operation: string): Error {
     return new Error('Orçamento não encontrado.')
   }
   if (message) {
+    if (isExamQuoteTimeoutError(error)) {
+      return domainError(
+        'A solicitação demorou além do limite do servidor. O resultado pode ter sido concluído; o estado atual será consultado antes de qualquer nova tentativa.',
+        'TIMEOUT',
+      )
+    }
     return new Error(`Não foi possível ${operation}. ${message}`)
   }
   return new Error(`Não foi possível ${operation}. Verifique a conexão com o servidor e tente novamente.`)

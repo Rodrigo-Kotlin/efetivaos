@@ -468,6 +468,34 @@ Não registrar tarefas triviais ou detalhes sem impacto futuro.
 
 ---
 
+## DEC-083 — Timeout de revisão não dispara repetição automática
+
+**Data:** 2026-12-11
+**Status:** FECHADA
+
+**Contexto:** A RPC `submit_exam_quote` serializa a revisão com `FOR UPDATE` e
+retorna `40001` para uma versão obsoleta. Na camada HTTP da HML, a sessão
+perdedora de uma corrida recebeu `upstream request timeout`; esse timeout não
+permite concluir pelo cliente se a transação foi abortada antes ou depois da
+confirmação no servidor.
+
+**Decisão:** O repositório classifica conflitos (`40001`) e timeouts de
+transporte separadamente. O editor não repete automaticamente uma mutação
+não idempotente. Para uma proposta existente, timeout ou conflito dispara
+recarga da proposta e do histórico; o usuário recebe instrução para revisar o
+estado atual antes de uma nova tentativa. Se a proposta foi atualizada durante
+o timeout, o estado recarregado é mantido como fonte de verdade.
+
+**Motivo:** Evitar revisão duplicada, preservar snapshots e tratar uma resposta
+indeterminada como possível sucesso no servidor, sem mascarar a necessidade de
+revisão humana.
+
+**Impacto:** O contrato da migration `20261209000100` não muda e nenhuma chave
+de idempotência adicional é necessária nesta etapa. Uma futura melhoria de
+idempotência exigirá migration e decisão específica.
+
+---
+
 ## DEC-033 — CRM Light: Contato principal é no máximo um ativo
 
 **Data:** 2026-08-25

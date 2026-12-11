@@ -1126,3 +1126,19 @@ contrato camelCase da aplicação.
 **Aplicação:** Fachada assíncrona com `supabase`, `local-demo` e `unavailable`; RPCs
 autoritativas para escritas; testes de mapeamento para preços históricos; plano de
 segurança SQL separado e marcado `NOT_EXECUTED` sem banco isolado.
+
+---
+
+### LL-ORC-04 - Timeout HTTP de mutação é resultado indeterminado
+
+**Data:** 2026-12-11.
+
+**Aprendizado:** `upstream request timeout` em uma RPC que aguarda `FOR UPDATE`
+não prova que o PostgreSQL desfez a transação. O cliente não deve repetir
+automaticamente a revisão; precisa separar timeout de `40001`, recarregar a
+proposta e o histórico e deixar a nova tentativa sob decisão do usuário.
+
+**Aplicação:** Classificação de erros no repositório e reconciliação no editor.
+O comportamento HTTP continua marcado para observação até uma nova evidência
+remota autorizada distinguir o tempo de espera do proxy e o encerramento da
+transação.
