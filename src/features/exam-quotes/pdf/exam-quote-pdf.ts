@@ -257,7 +257,8 @@ function drawPrograms(
     alternateRowStyles: { fillColor: [250, 251, 250] },
      columnStyles: { 0: { cellWidth: layout.contentWidth - 40 }, 1: { cellWidth: 40, halign: 'right' } },
      margin: { left: layout.margin, right: layout.margin, top: layout.contentTop, bottom: PAGE_HEIGHT - layout.contentBottom },
-     didDrawPage: (data) => {
+     // Same rule as main items table: paint background before content.
+     willDrawPage: (data) => {
        if (data.pageNumber > 1) {
          if (layout.officialLetterhead) drawOfficialBackground(doc)
          else drawHeader(doc, settings, logoDataUrl, layout)
@@ -425,7 +426,9 @@ export function generateExamQuotePdf(
             2: { cellWidth: 46, halign: 'right' },
           },
     margin: { left: layout.margin, right: layout.margin, top: layout.contentTop, bottom: PAGE_HEIGHT - layout.contentBottom },
-    didDrawPage: (data) => {
+    // Draw the official background BEFORE table content on pages added by
+    // autoTable. Using didDrawPage would paint over rows already rendered.
+    willDrawPage: (data) => {
       if (data.pageNumber > 1) {
         if (layout.officialLetterhead) drawOfficialBackground(doc)
         else drawHeader(doc, settings, logoDataUrl, layout)
@@ -458,7 +461,7 @@ export function generateExamQuotePdf(
   y = drawPrograms(doc, quote, settings, logoDataUrl, y, newPage, layout)
 
   if (quote.billingTerms.trim() || quote.paymentMethods.length > 0) {
-    if (y > layout.contentBottom - 40) y = newPage()
+    if (y > layout.contentBottom - 24) y = newPage()
     y = sectionTitle(doc, 'Condições comerciais', y, layout)
     const paymentLabel = quote.paymentMethods
       .map((method) => ({ cash: 'À vista', pix: 'Pix', invoice: 'Faturamento' })[method])
@@ -470,22 +473,28 @@ export function generateExamQuotePdf(
   }
 
   if (quote.notes.trim() || quote.additionalNotes.trim()) {
-    if (y > layout.contentBottom - 40) y = newPage()
+    if (y > layout.contentBottom - 24) y = newPage()
     y = sectionTitle(doc, 'Observações', y, layout)
     if (quote.notes.trim()) y = paragraph(doc, quote.notes, y, layout, { size: 8.5 })
     if (quote.additionalNotes.trim()) y = paragraph(doc, quote.additionalNotes, y, layout, { size: 8.5 })
     y += 1
   }
 
-  if (quote.serviceHours.trim() || quote.schedulingPhone.trim() || quote.schedulingEmail.trim()) {
-    if (y > layout.contentBottom - 35) y = newPage()
+  // Keep closing (scheduling + signature) together to avoid an almost-empty
+  // trailing page containing only signatures.
+  const hasScheduling = Boolean(quote.serviceHours.trim() || quote.schedulingPhone.trim() || quote.schedulingEmail.trim())
+  const signatureHeight = 18
+  const schedulingHeight = hasScheduling ? 16 : 0
+  if (y + signatureHeight + schedulingHeight > layout.contentBottom) y = newPage()
+
+  if (hasScheduling) {
     y = sectionTitle(doc, 'Agendamento', y, layout)
     const contact = [
       quote.schedulingPhone ? `Telefone: ${quote.schedulingPhone}` : '',
       quote.schedulingEmail ? `E-mail: ${quote.schedulingEmail}` : '',
     ]
       .filter(Boolean)
-      .join('   ·   ')
+      .join('   —   ')
     const lines = [
       quote.serviceHours ? `Horário de atendimento: ${quote.serviceHours}` : '',
       contact,
@@ -494,13 +503,13 @@ export function generateExamQuotePdf(
     y += 1
   }
 
-  if (y > layout.contentBottom - 30) y = newPage()
-  y += 4
+  if (y + signatureHeight > layout.contentBottom) y = newPage()
+  y += 2
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9)
   doc.setTextColor(...SLATE_600)
   doc.text(`Santarém/PA, ${formatDate(quote.issueDate)}.`, layout.margin, y)
-  y += 12
+  y += 10
   doc.setDrawColor(...SLATE_400)
   doc.setLineWidth(0.3)
   const lineWidth = 70

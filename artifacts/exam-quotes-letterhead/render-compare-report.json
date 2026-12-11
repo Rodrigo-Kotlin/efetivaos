@@ -1,0 +1,368 @@
+{
+  "generatedAt": "2026-12-11T12:11:45.608Z",
+  "files": [
+    {
+      "file": "01-modo-a-tabela-unitaria.pdf",
+      "sha256": "ecf79be794569373c65fe2dd9fb6ecf668ae6f2a32aa025b3b3f6d6de5c7b417",
+      "pageCount": 2,
+      "pages": [
+        {
+          "page": 1,
+          "pdfjs": {
+            "image": "render-pdfjs/01-modo-a-tabela-unitaria-p1.png",
+            "textChars": 1628,
+            "textBoxes": 52,
+            "hasMeaningfulText": true,
+            "samples": 60165,
+            "meanLuminance": 244.62,
+            "darkPixels": 2352,
+            "veryDarkPixels": 2280,
+            "darkRatio": 0.0391,
+            "veryDarkRatio": 0.0379,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          },
+          "pymupdf": {
+            "page": 1,
+            "image": "render-pymupdf/01-modo-a-tabela-unitaria-p1.png",
+            "textChars": 1628,
+            "textBlocks": 24,
+            "hasMeaningfulText": true,
+            "samples": 55544,
+            "meanLuminance": 235.66,
+            "darkPixels": 4912,
+            "veryDarkPixels": 4094,
+            "darkRatio": 0.0884,
+            "veryDarkRatio": 0.0737,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          }
+        },
+        {
+          "page": 2,
+          "pdfjs": {
+            "image": "render-pdfjs/01-modo-a-tabela-unitaria-p2.png",
+            "textChars": 246,
+            "textBoxes": 8,
+            "hasMeaningfulText": false,
+            "samples": 60165,
+            "meanLuminance": 252.63,
+            "darkPixels": 0,
+            "veryDarkPixels": 0,
+            "darkRatio": 0,
+            "veryDarkRatio": 0,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          },
+          "pymupdf": {
+            "page": 2,
+            "image": "render-pymupdf/01-modo-a-tabela-unitaria-p2.png",
+            "textChars": 246,
+            "textBlocks": 5,
+            "hasMeaningfulText": true,
+            "samples": 55544,
+            "meanLuminance": 251.43,
+            "darkPixels": 496,
+            "veryDarkPixels": 204,
+            "darkRatio": 0.0089,
+            "veryDarkRatio": 0.0037,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          }
+        }
+      ]
+    },
+    {
+      "file": "02-modo-b-orcamento-quantitativo.pdf",
+      "sha256": "567164552173d41b714b103143d664406b535b95855c89fd3b0a40bb1e615e03",
+      "pageCount": 2,
+      "pages": [
+        {
+          "page": 1,
+          "pdfjs": {
+            "image": "render-pdfjs/02-modo-b-orcamento-quantitativo-p1.png",
+            "textChars": 1237,
+            "textBoxes": 78,
+            "hasMeaningfulText": true,
+            "samples": 60165,
+            "meanLuminance": 244.42,
+            "darkPixels": 2328,
+            "veryDarkPixels": 2292,
+            "darkRatio": 0.0387,
+            "veryDarkRatio": 0.0381,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          },
+          "pymupdf": {
+            "page": 1,
+            "image": "render-pymupdf/02-modo-b-orcamento-quantitativo-p1.png",
+            "textChars": 1237,
+            "textBlocks": 24,
+            "hasMeaningfulText": true,
+            "samples": 55544,
+            "meanLuminance": 236.26,
+            "darkPixels": 4474,
+            "veryDarkPixels": 3921,
+            "darkRatio": 0.0805,
+            "veryDarkRatio": 0.0706,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          }
+        },
+        {
+          "page": 2,
+          "pdfjs": {
+            "image": "render-pdfjs/02-modo-b-orcamento-quantitativo-p2.png",
+            "textChars": 1262,
+            "textBoxes": 35,
+            "hasMeaningfulText": true,
+            "samples": 60165,
+            "meanLuminance": 251.94,
+            "darkPixels": 2,
+            "veryDarkPixels": 0,
+            "darkRatio": 0,
+            "veryDarkRatio": 0,
+            "visuallyMissing": true,
+            "hasVisibleContent": false,
+            "rasterDiagnostic": "pdfjs-node-canvas-missing-glyphs"
+          },
+          "pymupdf": {
+            "page": 2,
+            "image": "render-pymupdf/02-modo-b-orcamento-quantitativo-p2.png",
+            "textChars": 1262,
+            "textBlocks": 21,
+            "hasMeaningfulText": true,
+            "samples": 55544,
+            "meanLuminance": 245.18,
+            "darkPixels": 2180,
+            "veryDarkPixels": 1426,
+            "darkRatio": 0.0392,
+            "veryDarkRatio": 0.0257,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          }
+        }
+      ]
+    },
+    {
+      "file": "03-programas-sst-opcionais.pdf",
+      "sha256": "5471a6d70782bd3d8063a06f951135806ec9b57c381da61ba3d343273204f0c9",
+      "pageCount": 2,
+      "pages": [
+        {
+          "page": 1,
+          "pdfjs": {
+            "image": "render-pdfjs/03-programas-sst-opcionais-p1.png",
+            "textChars": 1386,
+            "textBoxes": 55,
+            "hasMeaningfulText": true,
+            "samples": 60165,
+            "meanLuminance": 243.99,
+            "darkPixels": 2495,
+            "veryDarkPixels": 2292,
+            "darkRatio": 0.0415,
+            "veryDarkRatio": 0.0381,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          },
+          "pymupdf": {
+            "page": 1,
+            "image": "render-pymupdf/03-programas-sst-opcionais-p1.png",
+            "textChars": 1386,
+            "textBlocks": 25,
+            "hasMeaningfulText": true,
+            "samples": 55544,
+            "meanLuminance": 235.59,
+            "darkPixels": 4753,
+            "veryDarkPixels": 4009,
+            "darkRatio": 0.0856,
+            "veryDarkRatio": 0.0722,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          }
+        },
+        {
+          "page": 2,
+          "pdfjs": {
+            "image": "render-pdfjs/03-programas-sst-opcionais-p2.png",
+            "textChars": 548,
+            "textBoxes": 12,
+            "hasMeaningfulText": true,
+            "samples": 60165,
+            "meanLuminance": 252.62,
+            "darkPixels": 36,
+            "veryDarkPixels": 0,
+            "darkRatio": 0.0006,
+            "veryDarkRatio": 0,
+            "visuallyMissing": true,
+            "hasVisibleContent": false,
+            "rasterDiagnostic": "pdfjs-node-canvas-missing-glyphs"
+          },
+          "pymupdf": {
+            "page": 2,
+            "image": "render-pymupdf/03-programas-sst-opcionais-p2.png",
+            "textChars": 548,
+            "textBlocks": 7,
+            "hasMeaningfulText": true,
+            "samples": 55544,
+            "meanLuminance": 250.04,
+            "darkPixels": 816,
+            "veryDarkPixels": 500,
+            "darkRatio": 0.0147,
+            "veryDarkRatio": 0.009,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          }
+        }
+      ]
+    },
+    {
+      "file": "04-proposta-extensa-multipaginas.pdf",
+      "sha256": "8136bd230b4899ba74c319f117ecd3f515911ece1a7f486d9becbcec221104d4",
+      "pageCount": 4,
+      "pages": [
+        {
+          "page": 1,
+          "pdfjs": {
+            "image": "render-pdfjs/04-proposta-extensa-multipaginas-p1.png",
+            "textChars": 1522,
+            "textBoxes": 86,
+            "hasMeaningfulText": true,
+            "samples": 60165,
+            "meanLuminance": 244.26,
+            "darkPixels": 2328,
+            "veryDarkPixels": 2292,
+            "darkRatio": 0.0387,
+            "veryDarkRatio": 0.0381,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          },
+          "pymupdf": {
+            "page": 1,
+            "image": "render-pymupdf/04-proposta-extensa-multipaginas-p1.png",
+            "textChars": 1522,
+            "textBlocks": 26,
+            "hasMeaningfulText": true,
+            "samples": 55544,
+            "meanLuminance": 234.71,
+            "darkPixels": 4842,
+            "veryDarkPixels": 4214,
+            "darkRatio": 0.0872,
+            "veryDarkRatio": 0.0759,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          }
+        },
+        {
+          "page": 2,
+          "pdfjs": {
+            "image": "render-pdfjs/04-proposta-extensa-multipaginas-p2.png",
+            "textChars": 1522,
+            "textBoxes": 108,
+            "hasMeaningfulText": true,
+            "samples": 60165,
+            "meanLuminance": 248.13,
+            "darkPixels": 1146,
+            "veryDarkPixels": 1146,
+            "darkRatio": 0.019,
+            "veryDarkRatio": 0.019,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          },
+          "pymupdf": {
+            "page": 2,
+            "image": "render-pymupdf/04-proposta-extensa-multipaginas-p2.png",
+            "textChars": 1522,
+            "textBlocks": 27,
+            "hasMeaningfulText": true,
+            "samples": 55544,
+            "meanLuminance": 239.94,
+            "darkPixels": 3317,
+            "veryDarkPixels": 2774,
+            "darkRatio": 0.0597,
+            "veryDarkRatio": 0.0499,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          }
+        },
+        {
+          "page": 3,
+          "pdfjs": {
+            "image": "render-pdfjs/04-proposta-extensa-multipaginas-p3.png",
+            "textChars": 1154,
+            "textBoxes": 77,
+            "hasMeaningfulText": true,
+            "samples": 60165,
+            "meanLuminance": 248.65,
+            "darkPixels": 1146,
+            "veryDarkPixels": 1146,
+            "darkRatio": 0.019,
+            "veryDarkRatio": 0.019,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          },
+          "pymupdf": {
+            "page": 3,
+            "image": "render-pymupdf/04-proposta-extensa-multipaginas-p3.png",
+            "textChars": 1154,
+            "textBlocks": 22,
+            "hasMeaningfulText": true,
+            "samples": 55544,
+            "meanLuminance": 242.56,
+            "darkPixels": 2783,
+            "veryDarkPixels": 2361,
+            "darkRatio": 0.0501,
+            "veryDarkRatio": 0.0425,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          }
+        },
+        {
+          "page": 4,
+          "pdfjs": {
+            "image": "render-pdfjs/04-proposta-extensa-multipaginas-p4.png",
+            "textChars": 1073,
+            "textBoxes": 26,
+            "hasMeaningfulText": true,
+            "samples": 60165,
+            "meanLuminance": 251.68,
+            "darkPixels": 36,
+            "veryDarkPixels": 0,
+            "darkRatio": 0.0006,
+            "veryDarkRatio": 0,
+            "visuallyMissing": true,
+            "hasVisibleContent": false,
+            "rasterDiagnostic": "pdfjs-node-canvas-missing-glyphs"
+          },
+          "pymupdf": {
+            "page": 4,
+            "image": "render-pymupdf/04-proposta-extensa-multipaginas-p4.png",
+            "textChars": 1073,
+            "textBlocks": 16,
+            "hasMeaningfulText": true,
+            "samples": 55544,
+            "meanLuminance": 246.17,
+            "darkPixels": 1895,
+            "veryDarkPixels": 1193,
+            "darkRatio": 0.0341,
+            "veryDarkRatio": 0.0215,
+            "visuallyMissing": false,
+            "hasVisibleContent": true
+          }
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "pdfCount": 4,
+    "pageCount": 10,
+    "pdfjsVisiblePages": 7,
+    "pymupdfVisiblePages": 10,
+    "pdfjsVisuallyMissingPages": 3,
+    "pymupdfVisuallyMissingPages": 0,
+    "textExtractablePagesPdfjs": 9,
+    "textExtractablePagesPymupdf": 10,
+    "failures": [],
+    "pass": true
+  }
+}

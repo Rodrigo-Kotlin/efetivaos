@@ -1,117 +1,205 @@
 {
-  "source": {
-    "path": "artifacts/efetiva_timbre_a4_original.jpg",
-    "width": 2480,
-    "height": 3507,
-    "dpi": 300,
-    "bytes": 262305,
-    "sha256": "9904B594294B1A6EDBFE651535719562FA5130B735CD9AACBEA942DB2420CB58"
-  },
-  "asset": {
-    "path": "assets/exam-quotes/letterhead/efetiva-timbre-a4-original.jpg",
-    "bytes": 262305,
-    "sha256": "9904B594294B1A6EDBFE651535719562FA5130B735CD9AACBEA942DB2420CB58"
-  },
+  "generatedAt": "2026-12-11T12:09:00Z",
   "files": [
     {
-      "path": "artifacts\\exam-quotes-letterhead\\comparison\\01-modelo-anterior.png",
+      "path": "artifacts/exam-quotes-letterhead/_manifest.py",
+      "bytes": 541,
+      "sha256": "2cb09a0c85356e560a75420f5aa9fe7019c3113a7bc54d3030cd5c5100dd7f79"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/comparison/01-modelo-anterior.png",
       "bytes": 14111,
-      "sha256": "C3786513FFD813C33FA71A69BEB21498EFAC8864C19BD45548A20605A7A1CCB9"
+      "sha256": "c3786513ffd813c33fa71a69beb21498efac8864c19bd45548a20605a7a1ccb9"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\comparison\\02-timbrado-oficial.png",
+      "path": "artifacts/exam-quotes-letterhead/comparison/02-timbrado-oficial.png",
       "bytes": 139634,
-      "sha256": "5A10AD942F75DB7A41D602535B0A7DF6FF020B9D1B3871A54395D6B98C417FBF"
+      "sha256": "5a10ad942f75db7a41d602535b0a7df6ff020b9d1b3871a54395d6b98c417fbf"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\model-selector.png",
+      "path": "artifacts/exam-quotes-letterhead/model-selector.png",
       "bytes": 215001,
-      "sha256": "D370F37AF5EA481BCA8253EE8B1E0FE059BF615A602391DF058A93A997F5DD19"
+      "sha256": "d370f37af5ea481bca8253ee8b1e0fe059bf615a602391df058a93a997f5dd19"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pages\\01-modo-a-tabela-unitaria-p1.png",
-      "bytes": 139634,
-      "sha256": "5A10AD942F75DB7A41D602535B0A7DF6FF020B9D1B3871A54395D6B98C417FBF"
+      "path": "artifacts/exam-quotes-letterhead/pages/01-modo-a-tabela-unitaria-p1.png",
+      "bytes": 402555,
+      "sha256": "76571bd8f42d2ba4694810143524a33b36aecee1e080c1a53f74bda6021a918a"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pages\\01-modo-a-tabela-unitaria-p2.png",
-      "bytes": 164235,
-      "sha256": "35FCFDC7F5268464D25AB97E9BC5CC2EF48D30D7A45323804A36C8FA07949013"
+      "path": "artifacts/exam-quotes-letterhead/pages/01-modo-a-tabela-unitaria-p2.png",
+      "bytes": 289368,
+      "sha256": "67fa03619317383dd7a892471ec3ade137ea85d96674a71330c8f2418ed0869c"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pages\\02-modo-b-orcamento-quantitativo-p1.png",
-      "bytes": 134457,
-      "sha256": "04FE22E2C714E85E1810C52A44EE5B4E833F0A2C8AFCCABBE103D05B00861ACB"
+      "path": "artifacts/exam-quotes-letterhead/pages/02-modo-b-orcamento-quantitativo-p1.png",
+      "bytes": 377439,
+      "sha256": "d40257f1cd759e090f43efcdf69566544bebe861ea59a5afda745289f7e387f3"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pages\\02-modo-b-orcamento-quantitativo-p2.png",
-      "bytes": 160129,
-      "sha256": "AA6DA52542737D7C08A423A7EA5ED8860F232752F0B252F63EC7C1205F46C3DC"
+      "path": "artifacts/exam-quotes-letterhead/pages/02-modo-b-orcamento-quantitativo-p2.png",
+      "bytes": 400316,
+      "sha256": "62df59b0de9545ee041edb70c470aa27e5c8b9519cba27db2ffd7a80328f9557"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pages\\03-programas-sst-opcionais-p1.png",
-      "bytes": 147327,
-      "sha256": "D1BAD320F00C514FE32CA436B861BFFBA86A1D9A67EBB9E14D6A46665AE964F5"
+      "path": "artifacts/exam-quotes-letterhead/pages/03-programas-sst-opcionais-p1.png",
+      "bytes": 396730,
+      "sha256": "8476a67dd3517bed8b0f019a338b0544c87a7c5ff6e21a6add8e9607f8c01e0a"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pages\\03-programas-sst-opcionais-p2.png",
-      "bytes": 164444,
-      "sha256": "10BFCF67A150FEC372C8D71111A9D2E8FD772B6D1E2B104490C6EB91BB2F23A8"
+      "path": "artifacts/exam-quotes-letterhead/pages/03-programas-sst-opcionais-p2.png",
+      "bytes": 315538,
+      "sha256": "94da05d46525f403afdd70e473dadb072d4d7a25f9ae62050e23ade34b1481c6"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pages\\04-proposta-extensa-multipaginas-p1.png",
-      "bytes": 134846,
-      "sha256": "F8D66AC64B4BD9EA9A0841839C4DF1C08C5EBF723CF60AC41FBAE6CC4575C819"
+      "path": "artifacts/exam-quotes-letterhead/pages/04-proposta-extensa-multipaginas-p1.png",
+      "bytes": 401293,
+      "sha256": "58be722628ec34b302a5d885a5e8ad6be45b5d5f5cf29df7f9426236863558f6"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pages\\04-proposta-extensa-multipaginas-p2.png",
-      "bytes": 164059,
-      "sha256": "6B51AC42C3DE19926125DDD3FBED011081049F3AF0AFEBC4B986FAE7BB077C5C"
+      "path": "artifacts/exam-quotes-letterhead/pages/04-proposta-extensa-multipaginas-p2.png",
+      "bytes": 403679,
+      "sha256": "064e47fc62d746db573933772a9b5c4fd065a0901af84a6269833f4170417c56"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pages\\04-proposta-extensa-multipaginas-p3.png",
-      "bytes": 163485,
-      "sha256": "93019B036B3F30B6CBED828E74E29AF0036FF77B74A87F845437419A1500AAD9"
+      "path": "artifacts/exam-quotes-letterhead/pages/04-proposta-extensa-multipaginas-p3.png",
+      "bytes": 366789,
+      "sha256": "6816ad356585dcb69ff14f849052006d87aa5e318c780d842ca1ba49ea025e4e"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pages\\04-proposta-extensa-multipaginas-p4.png",
-      "bytes": 164821,
-      "sha256": "F4E66AC36DB8575EDEF26984021B947BC3519FEF3363950C2065C90BF5D5330D"
+      "path": "artifacts/exam-quotes-letterhead/pages/04-proposta-extensa-multipaginas-p4.png",
+      "bytes": 388609,
+      "sha256": "862d295e23969194205299e73d1836a05fdc11b09dfebe41c2bf127574ba98db"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pdf\\01-modo-a-tabela-unitaria.pdf",
-      "bytes": 269236,
-      "sha256": "7E0DB377B46E92E132BAC795D1AA40A3FF33749DEFEDF8F8616FB34174261392"
+      "path": "artifacts/exam-quotes-letterhead/pdf/01-modo-a-tabela-unitaria.pdf",
+      "bytes": 269237,
+      "sha256": "ecf79be794569373c65fe2dd9fb6ecf668ae6f2a32aa025b3b3f6d6de5c7b417"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pdf\\02-modo-b-orcamento-quantitativo.pdf",
-      "bytes": 270858,
-      "sha256": "F6C0E3E7FA902F9DB7AF64F586B8B6D4BAF0F73ACE0435C434B938850D763232"
+      "path": "artifacts/exam-quotes-letterhead/pdf/02-modo-b-orcamento-quantitativo.pdf",
+      "bytes": 270855,
+      "sha256": "567164552173d41b714b103143d664406b535b95855c89fd3b0a40bb1e615e03"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pdf\\03-programas-sst-opcionais.pdf",
-      "bytes": 269782,
-      "sha256": "EF43CA078EE2C053A651C939ED8E8067F161A7C6AF36EFEE109DECB928E92D7F"
+      "path": "artifacts/exam-quotes-letterhead/pdf/03-programas-sst-opcionais.pdf",
+      "bytes": 269821,
+      "sha256": "5471a6d70782bd3d8063a06f951135806ec9b57c381da61ba3d343273204f0c9"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pdf\\04-proposta-extensa-multipaginas.pdf",
-      "bytes": 275842,
-      "sha256": "4A68E4483ABB6FEBEAC17C897D99E8C2FD213A1191CD9444EA8CEC805D38A2D4"
+      "path": "artifacts/exam-quotes-letterhead/pdf/04-proposta-extensa-multipaginas.pdf",
+      "bytes": 275844,
+      "sha256": "8136bd230b4899ba74c319f117ecd3f515911ece1a7f486d9becbcec221104d4"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\pdf\\manifest.json",
-      "bytes": 1256,
-      "sha256": "58C38B07344BB0EE3BCD316177298AD21CED04E42A7B415D467CF228D9CE9C27"
-    },
-    {
-      "path": "artifacts\\exam-quotes-letterhead\\preview-official-letterhead.png",
+      "path": "artifacts/exam-quotes-letterhead/preview-official-letterhead.png",
       "bytes": 359679,
-      "sha256": "46A2C0A7725EF7E89537A2382DE495647AA781D42C0A5FEB6DE74A076C88E1C4"
+      "sha256": "46a2c0a7725ef7e89537a2382de495647aa781d42c0a5feb6de74a076c88e1c4"
     },
     {
-      "path": "artifacts\\exam-quotes-letterhead\\render-report.json",
-      "bytes": 2801,
-      "sha256": "363A18587A6D636160DCAF17F380D02CA8617DCE4084A2FE4D5C489B7A107D15"
+      "path": "artifacts/exam-quotes-letterhead/render-compare-report.json",
+      "bytes": 11740,
+      "sha256": "0c145e2c8068f236560766d645954318d2dffc00a284e925797796d72eac100d"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pdfjs/01-modo-a-tabela-unitaria-p1.png",
+      "bytes": 139634,
+      "sha256": "5a10ad942f75db7a41d602535b0a7df6ff020b9d1b3871a54395d6b98c417fbf"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pdfjs/01-modo-a-tabela-unitaria-p2.png",
+      "bytes": 164271,
+      "sha256": "11c330833ec3859d197f79b9637a1b547eee4df6c3247704f4a88a704ea57553"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pdfjs/02-modo-b-orcamento-quantitativo-p1.png",
+      "bytes": 134457,
+      "sha256": "04fe22e2c714e85e1810c52a44ee5b4e833f0a2c8afccabbe103d05b00861acb"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pdfjs/02-modo-b-orcamento-quantitativo-p2.png",
+      "bytes": 160113,
+      "sha256": "a5c759f9107ff646f4048c1dc22b3d651f669cf558f21e4aebeaec3480ef607b"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pdfjs/03-programas-sst-opcionais-p1.png",
+      "bytes": 147393,
+      "sha256": "5e2f67a400c5abb499edd9dc7775f2b2e6e10e7e3b72917bd9a21fd0632ec137"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pdfjs/03-programas-sst-opcionais-p2.png",
+      "bytes": 164304,
+      "sha256": "e66ec1a0c991c78cbfa37551e474f4ca8908703f6e1fff6ba412af56cecb57a1"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pdfjs/04-proposta-extensa-multipaginas-p1.png",
+      "bytes": 134846,
+      "sha256": "f8d66ac64b4bd9ea9a0841839c4df1c08c5ebf723cf60ac41fbae6cc4575c819"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pdfjs/04-proposta-extensa-multipaginas-p2.png",
+      "bytes": 133303,
+      "sha256": "46fd34038d4a0fd3129da9e42e5b0311e28af163b16c4008d47d4b7e12a3ce16"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pdfjs/04-proposta-extensa-multipaginas-p3.png",
+      "bytes": 139464,
+      "sha256": "b1746389a7169bbc4f8aec7630100530b1434bf54b80c9ea89a6c457b7cfb905"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pdfjs/04-proposta-extensa-multipaginas-p4.png",
+      "bytes": 164705,
+      "sha256": "c3c7d7b1b002786976dd7d306436940f67d5c55f20188ce5fe88428c214cbb22"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pymupdf/01-modo-a-tabela-unitaria-p1.png",
+      "bytes": 402555,
+      "sha256": "76571bd8f42d2ba4694810143524a33b36aecee1e080c1a53f74bda6021a918a"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pymupdf/01-modo-a-tabela-unitaria-p2.png",
+      "bytes": 289368,
+      "sha256": "67fa03619317383dd7a892471ec3ade137ea85d96674a71330c8f2418ed0869c"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pymupdf/02-modo-b-orcamento-quantitativo-p1.png",
+      "bytes": 377439,
+      "sha256": "d40257f1cd759e090f43efcdf69566544bebe861ea59a5afda745289f7e387f3"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pymupdf/02-modo-b-orcamento-quantitativo-p2.png",
+      "bytes": 400316,
+      "sha256": "62df59b0de9545ee041edb70c470aa27e5c8b9519cba27db2ffd7a80328f9557"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pymupdf/03-programas-sst-opcionais-p1.png",
+      "bytes": 396730,
+      "sha256": "8476a67dd3517bed8b0f019a338b0544c87a7c5ff6e21a6add8e9607f8c01e0a"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pymupdf/03-programas-sst-opcionais-p2.png",
+      "bytes": 315538,
+      "sha256": "94da05d46525f403afdd70e473dadb072d4d7a25f9ae62050e23ade34b1481c6"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pymupdf/04-proposta-extensa-multipaginas-p1.png",
+      "bytes": 401293,
+      "sha256": "58be722628ec34b302a5d885a5e8ad6be45b5d5f5cf29df7f9426236863558f6"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pymupdf/04-proposta-extensa-multipaginas-p2.png",
+      "bytes": 403679,
+      "sha256": "064e47fc62d746db573933772a9b5c4fd065a0901af84a6269833f4170417c56"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pymupdf/04-proposta-extensa-multipaginas-p3.png",
+      "bytes": 366789,
+      "sha256": "6816ad356585dcb69ff14f849052006d87aa5e318c780d842ca1ba49ea025e4e"
+    },
+    {
+      "path": "artifacts/exam-quotes-letterhead/render-pymupdf/04-proposta-extensa-multipaginas-p4.png",
+      "bytes": 388609,
+      "sha256": "862d295e23969194205299e73d1836a05fdc11b09dfebe41c2bf127574ba98db"
     }
   ]
 }
