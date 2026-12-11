@@ -4,6 +4,7 @@ import { effectiveStatus } from '@/features/exam-quotes/lib/format'
 import { validateExamQuoteSaveInput } from '@/features/exam-quotes/lib/schema'
 import type {
   ExamCatalogItem,
+  ExamCatalogItemInput,
   ExamQuote,
   ExamQuoteFilters,
   ExamQuoteItem,
@@ -203,6 +204,9 @@ function mapCatalogItem(row: ExamCatalogItemRow): ExamCatalogItem {
     unitPriceCents: numberValue(row.unit_price_cents),
     deliveryDays: row.delivery_days,
     active: row.active,
+    priceApproved: row.price_approved ?? false,
+    priceApprovedAt: row.price_approved_at ?? null,
+    priceApprovedBy: row.price_approved_by ?? null,
     sortOrder: row.sort_order,
     notes: row.notes,
     createdAt: row.created_at,
@@ -357,7 +361,7 @@ export async function listExamCatalogItems(options?: { includeInactive?: boolean
 }
 
 export async function saveExamCatalogItem(
-  input: Omit<ExamCatalogItem, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
+  input: ExamCatalogItemInput,
 ): Promise<ExamCatalogItem> {
   const code = input.code.trim().toUpperCase()
   const description = input.description.trim()
@@ -397,6 +401,12 @@ export async function saveExamCatalogItem(
   }
   const { data, error } = await supabase.from('exam_catalog_items').insert(payload).select('*').single()
   if (error) throw friendlyError(error, 'criar o exame do catálogo')
+  return mapCatalogItem(data)
+}
+
+export async function approveExamCatalogItemPrice(id: string): Promise<ExamCatalogItem> {
+  const { data, error } = await supabase.rpc('approve_exam_catalog_item_price', { p_item_id: id })
+  if (error) throw friendlyError(error, 'homologar o preço do exame')
   return mapCatalogItem(data)
 }
 

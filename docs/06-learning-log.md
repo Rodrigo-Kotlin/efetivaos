@@ -1142,3 +1142,17 @@ proposta e o histórico e deixar a nova tentativa sob decisão do usuário.
 O comportamento HTTP continua marcado para observação até uma nova evidência
 remota autorizada distinguir o tempo de espera do proxy e o encerramento da
 transação.
+
+---
+
+### LL-ORC-05 - Seed de catálogo não é aprovação comercial
+
+**Data:** 2026-12-11.
+
+**Aprendizado:** Um comentário de “valor de exemplo” não protege o fluxo quando o
+registro nasce `active = true` e pode ser usado para emitir uma proposta. O estado
+de aprovação precisa ser persistido, auditável e verificado no banco.
+
+**Aplicação:** A etapa 07 adicionou uma migration corretiva separada, RPC
+administrativa, invalidação por alteração de preço, badges na tela e bloqueio
+defensivo no formulário. A migration original não foi editada nem aplicada.

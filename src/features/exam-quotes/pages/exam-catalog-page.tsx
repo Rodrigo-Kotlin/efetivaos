@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Pencil, Plus, Save, X } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Pencil, Plus, Save, X } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { EmptyState, ErrorState, PageHeader, TableShell, TableSkeleton, selectClassName, textareaClassName } from '@/components/shared/operational-ui'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DemoModeNotice } from '@/features/exam-quotes/components/demo-mode-notice'
+import { useAuth } from '@/features/auth/auth-context'
 import { MoneyInput } from '@/features/exam-quotes/components/money-input'
 import { EXAM_CATEGORY_LABELS } from '@/features/exam-quotes/lib/format'
 import { formatCents } from '@/features/exam-quotes/lib/money'
-import { useExamCatalog, useSaveExamCatalogItem } from '@/features/exam-quotes/queries/exam-quote-queries'
+import { useApproveExamCatalogItemPrice, useExamCatalog, useSaveExamCatalogItem } from '@/features/exam-quotes/queries/exam-quote-queries'
 import type { ExamCatalogItem, ExamCategory } from '@/features/exam-quotes/types'
 
 const inputClassName = 'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-emerald-700'
@@ -40,10 +41,12 @@ const emptyForm: FormState = {
 
 export default function ExamCatalogPage() {
   const navigate = useNavigate()
+  const { profile } = useAuth()
   const [includeInactive, setIncludeInactive] = useState(true)
   const [form, setForm] = useState<FormState | null>(null)
   const catalogQuery = useExamCatalog(includeInactive)
   const saveMutation = useSaveExamCatalogItem()
+  const approveMutation = useApproveExamCatalogItemPrice()
 
   function openNew() {
     setForm({ ...emptyForm })
@@ -97,6 +100,15 @@ export default function ExamCatalogPage() {
       toast.success(item.active ? 'Exame inativado.' : 'Exame reativado.')
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível alterar o exame.')
+    }
+  }
+
+  async function approvePrice(item: ExamCatalogItem) {
+    try {
+      await approveMutation.mutateAsync(item.id)
+      toast.success(`Preço de ${item.code} homologado.`)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível homologar o preço.')
     }
   }
 
@@ -215,13 +227,23 @@ export default function ExamCatalogPage() {
                   <td className="px-4 py-3 text-slate-600">{EXAM_CATEGORY_LABELS[item.category]}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{formatCents(item.unitPriceCents)}</td>
                   <td className="px-4 py-3 text-center">{item.deliveryDays} dia(s)</td>
-                  <td className="px-4 py-3">
-                    <Badge variant={item.active ? 'default' : 'secondary'}>{item.active ? 'Ativo' : 'Inativo'}</Badge>
-                  </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-1">
+                        <Badge variant={item.active ? 'default' : 'secondary'}>{item.active ? 'Ativo' : 'Inativo'}</Badge>
+                        <Badge variant={item.priceApproved ? 'default' : 'outline'}>
+                          {item.priceApproved ? 'Preço homologado' : 'Preço pendente'}
+                        </Badge>
+                      </div>
+                    </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
                       <Button variant="ghost" size="icon" onClick={() => openEdit(item)} aria-label={`Editar ${item.description}`}><Pencil className="size-4" /></Button>
                       <Button variant="outline" size="sm" onClick={() => void toggleActive(item)}>{item.active ? 'Inativar' : 'Reativar'}</Button>
+                      {profile?.role === 'admin' && !item.priceApproved && (
+                        <Button variant="outline" size="sm" onClick={() => void approvePrice(item)} disabled={approveMutation.isPending}>
+                          <CheckCircle2 className="size-4" /> Homologar preço
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>

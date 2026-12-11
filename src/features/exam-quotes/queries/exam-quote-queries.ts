@@ -14,10 +14,11 @@ import {
   saveExamCatalogItem,
   saveExamQuote,
   saveExamQuoteSettings,
+  approveExamCatalogItemPrice,
 } from '@/features/exam-quotes/repository'
 import { SAMPLE_CLIENT_OPTIONS } from '@/features/exam-quotes/seed/defaults'
 import type {
-  ExamCatalogItem,
+  ExamCatalogItemInput,
   ExamQuote,
   ExamQuoteClientOption,
   ExamQuoteFilters,
@@ -151,8 +152,16 @@ export function useDeleteExamQuoteDraft() {
 export function useSaveExamCatalogItem() {
   const invalidate = useInvalidateExamQuotes()
   return useMutation({
-    mutationFn: (input: Omit<ExamCatalogItem, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }) =>
+    mutationFn: (input: ExamCatalogItemInput) =>
       saveExamCatalogItem(input),
+    onSuccess: () => invalidate(),
+  })
+}
+
+export function useApproveExamCatalogItemPrice() {
+  const invalidate = useInvalidateExamQuotes()
+  return useMutation({
+    mutationFn: (id: string) => approveExamCatalogItemPrice(id),
     onSuccess: () => invalidate(),
   })
 }

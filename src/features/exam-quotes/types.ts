@@ -29,11 +29,19 @@ export type ExamCatalogItem = {
   unitPriceCents: number
   deliveryDays: number
   active: boolean
+  priceApproved: boolean
+  priceApprovedAt: string | null
+  priceApprovedBy: string | null
   sortOrder: number
   notes: string | null
   createdAt: string
   updatedAt: string
 }
+
+export type ExamCatalogItemInput = Pick<
+  ExamCatalogItem,
+  'code' | 'description' | 'category' | 'unitPriceCents' | 'deliveryDays' | 'active' | 'sortOrder' | 'notes'
+> & { id?: string }
 
 export type ExamQuoteItem = {
   id: string

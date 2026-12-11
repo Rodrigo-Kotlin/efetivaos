@@ -850,6 +850,9 @@ export type ExamCatalogItemRow = {
   unit_price_cents: number
   delivery_days: number
   active: boolean
+  price_approved: boolean
+  price_approved_at: string | null
+  price_approved_by: string | null
   sort_order: number
   notes: string | null
   created_at: string
@@ -1037,8 +1040,8 @@ export type Database = {
           name: string
           slug: string
           data_classification?: ConnectDataClassification
-          active?: boolean
-          sort_order?: number
+           active?: boolean
+           sort_order?: number
           created_at?: string
           updated_at?: string
           created_by?: string | null
@@ -1048,8 +1051,8 @@ export type Database = {
           name: string
           slug: string
           data_classification: ConnectDataClassification
-          active: boolean
-          sort_order: number
+           active: boolean
+           sort_order: number
           updated_at: string
           updated_by: string | null
         }>
@@ -1790,6 +1793,9 @@ code?: string
           unit_price_cents: number
           delivery_days?: number
           active?: boolean
+          price_approved?: boolean
+          price_approved_at?: string | null
+          price_approved_by?: string | null
           sort_order?: number
           notes?: string | null
           created_at?: string
@@ -1804,6 +1810,9 @@ code?: string
           unit_price_cents: number
           delivery_days: number
           active: boolean
+          price_approved?: boolean
+          price_approved_at?: string | null
+          price_approved_by?: string | null
           sort_order: number
           notes: string | null
           updated_by: string | null
@@ -2342,6 +2351,10 @@ code?: string
       duplicate_exam_quote: {
         Args: { p_quote_id: string }
         Returns: ExamQuoteRow
+      }
+      approve_exam_catalog_item_price: {
+        Args: { p_item_id: string }
+        Returns: ExamCatalogItemRow
       }
     }
     Enums: {

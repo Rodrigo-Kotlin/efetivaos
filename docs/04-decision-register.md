@@ -1679,3 +1679,27 @@ historicos e nao criar um bucket sem fluxo de upload/download correspondente.
 
 **Impacto:** Repositorio Supabase, mapeamentos, testes SQL e checklist PDF foram
 versionados localmente. Sem mudancas remotas, dados reais, push ou deploy.
+
+---
+
+## DEC-084 — Preço de exame exige homologação explícita antes da emissão
+
+**Data:** 2026-12-11
+**Status:** FECHADA localmente; migration corretiva não aplicada; publicação não autorizada.
+
+**Contexto:** O catálogo inicial contém 14 preços e prazos de referência marcados
+como sujeitos a revisão administrativa, mas a migration original os criava ativos
+sem um estado persistente de aprovação.
+
+**Decisão:** Manter a migration original imutável e versionar
+`20261211000100_add_exam_catalog_price_approval.sql`. A nova migration adiciona
+estado e rastreabilidade de homologação, RPC exclusiva para Admin, invalidação da
+homologação quando o preço muda e trigger que bloqueia proposta `issued`/`approved`
+com item não homologado. A interface mostra o estado e bloqueia a emissão; o modo
+demo usa a mesma regra para não mascarar o gate.
+
+**Motivo:** Impedir que preço de exemplo seja apresentado como preço comercial
+aprovado e manter a autorização no banco, não somente na interface.
+
+**Impacto:** A nova migration requer nova homologação HML, testes RLS com Admin e
+Equipe e aprovação administrativa dos 14 itens antes de qualquer publicação.

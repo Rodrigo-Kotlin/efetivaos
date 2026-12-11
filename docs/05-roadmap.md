@@ -1119,3 +1119,18 @@ comparativo do PDF foram implementados. A migration nao foi aplicada e os testes
 RPC, concorrencia e grants reais aguardam banco isolado. Auditoria npm continua com
 vulnerabilidades produtivas preexistentes; testes globais mantem tres falhas fora do
 escopo do modulo. Relatorio: `docs/61-efetivaos-orcamentos-exames-03-supabase-readiness.md`.
+
+---
+
+### Gate EFETIVAOS-ORCAMENTOS-EXAMES-07 - release readiness
+
+**Status:** COMPLETED_WITH_FINDINGS localmente; bloqueado para produção.
+
+Foram corrigidas as vulnerabilidades produtivas auditadas: DOMPurify `3.5.1`
+via override do jsPDF e React Router/DOM `7.18.7`. O pré-flight somente leitura
+da produção confirmou que a migration de exames ainda não foi registrada e que
+não existem tabelas ou RPCs do módulo. Como o seed original contém valores de
+referência, foi versionada a migration corretiva
+`20261211000100_add_exam_catalog_price_approval.sql`; ela exige nova validação
+HML e aprovação administrativa dos 14 preços. Relatório:
+`docs/65-efetivaos-orcamentos-exames-07-release-readiness.md`.

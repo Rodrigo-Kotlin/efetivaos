@@ -1,5 +1,6 @@
 import type {
   ExamCatalogItem,
+  ExamCatalogItemInput,
   ExamQuote,
   ExamQuoteFilters,
   ExamQuoteRevision,
@@ -58,6 +59,9 @@ function buildSeedCatalog(): ExamCatalogItem[] {
     unitPriceCents: entry.unitPriceCents,
     deliveryDays: entry.deliveryDays,
     active: true,
+    priceApproved: false,
+    priceApprovedAt: null,
+    priceApprovedBy: null,
     sortOrder: entry.sortOrder,
     notes: null,
     createdAt: timestamp,
@@ -155,13 +159,14 @@ export function listExamCatalogItems(options?: { includeInactive?: boolean }): E
 }
 
 export function saveExamCatalogItem(
-  input: Omit<ExamCatalogItem, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
+  input: ExamCatalogItemInput,
 ): Promise<ExamCatalogItem> {
   return withStore((state) => {
     const timestamp = nowIso()
     const existingIndex = input.id ? state.catalog.findIndex((item) => item.id === input.id) : -1
     if (existingIndex >= 0) {
       const existing = state.catalog[existingIndex]
+      const priceChanged = existing.unitPriceCents !== Math.max(0, Math.round(input.unitPriceCents))
       const updated: ExamCatalogItem = {
         ...existing,
         code: input.code.trim().toUpperCase(),
@@ -170,6 +175,9 @@ export function saveExamCatalogItem(
         unitPriceCents: Math.max(0, Math.round(input.unitPriceCents)),
         deliveryDays: Math.max(0, Math.trunc(input.deliveryDays)),
         active: input.active,
+        priceApproved: priceChanged ? false : existing.priceApproved,
+        priceApprovedAt: priceChanged ? null : existing.priceApprovedAt,
+        priceApprovedBy: priceChanged ? null : existing.priceApprovedBy,
         sortOrder: Math.max(0, Math.trunc(input.sortOrder)),
         notes: input.notes?.trim() || null,
         updatedAt: timestamp,
@@ -190,6 +198,9 @@ export function saveExamCatalogItem(
       unitPriceCents: Math.max(0, Math.round(input.unitPriceCents)),
       deliveryDays: Math.max(0, Math.trunc(input.deliveryDays)),
       active: input.active,
+      priceApproved: false,
+      priceApprovedAt: null,
+      priceApprovedBy: null,
       sortOrder: Math.max(0, Math.trunc(input.sortOrder)),
       notes: input.notes?.trim() || null,
       createdAt: timestamp,
@@ -197,6 +208,22 @@ export function saveExamCatalogItem(
     }
     state.catalog.push(created)
     return created
+  })
+}
+
+export function approveExamCatalogItemPrice(id: string): Promise<ExamCatalogItem> {
+  return withStore((state) => {
+    const index = state.catalog.findIndex((item) => item.id === id)
+    if (index < 0) throw new Error('Exame de catálogo não encontrado.')
+    const approved = {
+      ...state.catalog[index],
+      priceApproved: true,
+      priceApprovedAt: nowIso(),
+      priceApprovedBy: 'local-demo-admin',
+      updatedAt: nowIso(),
+    }
+    state.catalog[index] = approved
+    return approved
   })
 }
 
