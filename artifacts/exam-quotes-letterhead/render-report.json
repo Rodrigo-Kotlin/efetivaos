@@ -1,0 +1,136 @@
+[
+  {
+    "file": "01-modo-a-tabela-unitaria.pdf",
+    "pages": 2,
+    "checks": [
+      {
+        "page": 1,
+        "image": "pages/01-modo-a-tabela-unitaria-p1.png",
+        "textBoxes": 52,
+        "letterheadTextFound": true,
+        "backgroundRendered": true,
+        "pageSize": {
+          "width": 595,
+          "height": 842
+        }
+      },
+      {
+        "page": 2,
+        "image": "pages/01-modo-a-tabela-unitaria-p2.png",
+        "textBoxes": 8,
+        "letterheadTextFound": false,
+        "backgroundRendered": true,
+        "pageSize": {
+          "width": 595,
+          "height": 842
+        }
+      }
+    ]
+  },
+  {
+    "file": "02-modo-b-orcamento-quantitativo.pdf",
+    "pages": 2,
+    "checks": [
+      {
+        "page": 1,
+        "image": "pages/02-modo-b-orcamento-quantitativo-p1.png",
+        "textBoxes": 78,
+        "letterheadTextFound": true,
+        "backgroundRendered": true,
+        "pageSize": {
+          "width": 595,
+          "height": 842
+        }
+      },
+      {
+        "page": 2,
+        "image": "pages/02-modo-b-orcamento-quantitativo-p2.png",
+        "textBoxes": 35,
+        "letterheadTextFound": false,
+        "backgroundRendered": true,
+        "pageSize": {
+          "width": 595,
+          "height": 842
+        }
+      }
+    ]
+  },
+  {
+    "file": "03-programas-sst-opcionais.pdf",
+    "pages": 2,
+    "checks": [
+      {
+        "page": 1,
+        "image": "pages/03-programas-sst-opcionais-p1.png",
+        "textBoxes": 50,
+        "letterheadTextFound": true,
+        "backgroundRendered": true,
+        "pageSize": {
+          "width": 595,
+          "height": 842
+        }
+      },
+      {
+        "page": 2,
+        "image": "pages/03-programas-sst-opcionais-p2.png",
+        "textBoxes": 17,
+        "letterheadTextFound": false,
+        "backgroundRendered": true,
+        "pageSize": {
+          "width": 595,
+          "height": 842
+        }
+      }
+    ]
+  },
+  {
+    "file": "04-proposta-extensa-multipaginas.pdf",
+    "pages": 4,
+    "checks": [
+      {
+        "page": 1,
+        "image": "pages/04-proposta-extensa-multipaginas-p1.png",
+        "textBoxes": 86,
+        "letterheadTextFound": true,
+        "backgroundRendered": true,
+        "pageSize": {
+          "width": 595,
+          "height": 842
+        }
+      },
+      {
+        "page": 2,
+        "image": "pages/04-proposta-extensa-multipaginas-p2.png",
+        "textBoxes": 108,
+        "letterheadTextFound": false,
+        "backgroundRendered": true,
+        "pageSize": {
+          "width": 595,
+          "height": 842
+        }
+      },
+      {
+        "page": 3,
+        "image": "pages/04-proposta-extensa-multipaginas-p3.png",
+        "textBoxes": 77,
+        "letterheadTextFound": false,
+        "backgroundRendered": true,
+        "pageSize": {
+          "width": 595,
+          "height": 842
+        }
+      },
+      {
+        "page": 4,
+        "image": "pages/04-proposta-extensa-multipaginas-p4.png",
+        "textBoxes": 26,
+        "letterheadTextFound": false,
+        "backgroundRendered": true,
+        "pageSize": {
+          "width": 595,
+          "height": 842
+        }
+      }
+    ]
+  }
+]

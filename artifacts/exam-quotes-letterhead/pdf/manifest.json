@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-11T11:08:14.170Z",
+  "sourceAsset": "assets/exam-quotes/letterhead/efetiva-timbre-a4-original.jpg",
+  "model": "official_letterhead",
+  "samples": [
+    {
+      "file": "01-modo-a-tabela-unitaria.pdf",
+      "pages": 2,
+      "note": "Modo A — tabela unitária",
+      "quoteNumber": "ORC-EX-2026-0002",
+      "suggestedDownloadName": "ORCAMENTO-EXAMES-ORC-EX-2026-0002-TRANSPORTADORA-EXEMPLO-BETA.pdf"
+    },
+    {
+      "file": "02-modo-b-orcamento-quantitativo.pdf",
+      "pages": 2,
+      "note": "Modo B — orçamento quantitativo",
+      "quoteNumber": "ORC-EX-2026-0003",
+      "suggestedDownloadName": "ORCAMENTO-EXAMES-ORC-EX-2026-0003-CLINICA-EXEMPLO-GAMA.pdf"
+    },
+    {
+      "file": "03-programas-sst-opcionais.pdf",
+      "pages": 2,
+      "note": "Programas SST opcionais",
+      "quoteNumber": "ORC-EX-2026-0001",
+      "suggestedDownloadName": "ORCAMENTO-EXAMES-ORC-EX-2026-0001-INDUSTRIA-EXEMPLO-ALFA-LTDA.pdf"
+    },
+    {
+      "file": "04-proposta-extensa-multipaginas.pdf",
+      "pages": 4,
+      "note": "Proposta extensa com múltiplas páginas",
+      "quoteNumber": "ORC-LONGO-2026-0001",
+      "suggestedDownloadName": "ORCAMENTO-EXAMES-ORC-LONGO-2026-0001-CLINICA-EXEMPLO-GAMA.pdf"
+    }
+  ]
+}

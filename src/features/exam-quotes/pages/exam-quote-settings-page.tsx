@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { ErrorState, PageHeader, TableSkeleton, textareaClassName } from '@/components/shared/operational-ui'
 import { Button } from '@/components/ui/button'
 import { DemoModeNotice } from '@/features/exam-quotes/components/demo-mode-notice'
+import { readExamQuoteDocumentModel, saveExamQuoteDocumentModel, type ExamQuoteDocumentModel } from '@/features/exam-quotes/lib/document-model'
 import { isValidNumberPattern, NUMBER_PATTERN_TOKENS, renderNumberPattern } from '@/features/exam-quotes/lib/numbering'
 import { isExamQuoteDemoMode } from '@/features/exam-quotes/repository/repository-mode'
 import {
@@ -41,6 +42,7 @@ function SettingsForm({
   resetting: boolean
 }) {
   const [draft, setDraft] = useState<ExamQuoteSettings>(settings)
+  const [documentModel, setDocumentModel] = useState<ExamQuoteDocumentModel>(readExamQuoteDocumentModel)
   const currentYear = new Date().getFullYear()
   const previewNumber = useMemo(
     () =>
@@ -86,6 +88,7 @@ function SettingsForm({
       return
     }
     try {
+      saveExamQuoteDocumentModel(documentModel)
       await onSave(draft)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível salvar as configurações.')
@@ -94,6 +97,25 @@ function SettingsForm({
 
   return (
     <div className="space-y-5">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="font-serif text-lg font-semibold">Modelo de documento</h2>
+        <div className="mt-4 max-w-xl">
+          <label htmlFor="document-model" className={labelClassName}>Modelo de documento</label>
+          <select
+            id="document-model"
+            value={documentModel}
+            onChange={(event) => setDocumentModel(event.target.value as ExamQuoteDocumentModel)}
+            className={`${inputClassName} mt-1`}
+          >
+            <option value="official_letterhead">Timbrado oficial Efetiva SST — padrão</option>
+            <option value="classic">Modelo anterior — compatibilidade</option>
+          </select>
+          <p className="mt-1 text-xs text-slate-500">
+            A escolha é local neste navegador e não altera a estrutura do Supabase.
+          </p>
+        </div>
+      </section>
+
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="font-serif text-lg font-semibold">Identidade institucional</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">

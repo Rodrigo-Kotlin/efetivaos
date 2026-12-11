@@ -3,8 +3,10 @@ import type { ReactNode } from 'react'
 import { formatDate, formatTaxId } from '@/features/exam-quotes/lib/format'
 import { calculateTotals, itemNetCents } from '@/features/exam-quotes/lib/calculations'
 import { formatCents } from '@/features/exam-quotes/lib/money'
+import { readExamQuoteDocumentModel } from '@/features/exam-quotes/lib/document-model'
 import type { ExamQuote, ExamQuoteSettings } from '@/features/exam-quotes/types'
 import logoFull from '../../../../assets/logo/full/logo-full-transparent.png'
+import letterhead from '../../../../assets/exam-quotes/letterhead/efetiva-timbre-a4-original.jpg'
 
 const paymentLabels = { cash: 'À vista', pix: 'Pix', invoice: 'Faturamento' } as const
 
@@ -21,10 +23,18 @@ export function ExamQuotePreview({ quote, settings }: { quote: ExamQuote; settin
   const totals = calculateTotals(quote)
   const programsTotal = quote.programs.reduce((sum, program) => sum + (program.priceCents ?? 0), 0)
   const showInstitutional = quote.includeInstitutionalPage && settings.clinicImages.length > 0
+  const officialLetterhead = readExamQuoteDocumentModel() === 'official_letterhead'
 
   return (
-    <article className="exam-quote-print-area mx-auto w-full max-w-[210mm] bg-white px-[14mm] py-[12mm] text-slate-900 shadow-xl print:max-w-none print:px-0 print:py-0 print:shadow-none">
-      <header className="flex items-start justify-between gap-6 border-b border-slate-200 pb-3">
+    <article
+      className={`exam-quote-print-area mx-auto w-full max-w-[210mm] text-slate-900 shadow-xl print:max-w-none print:shadow-none ${
+        officialLetterhead
+          ? 'min-h-[297mm] bg-repeat-y bg-[length:210mm_297mm] px-[18mm] pb-[29mm] pt-[43mm]'
+          : 'bg-white px-[14mm] py-[12mm] print:px-0 print:py-0'
+      }`}
+      style={officialLetterhead ? { backgroundImage: `url(${letterhead})` } : undefined}
+    >
+      {!officialLetterhead && <header className="flex items-start justify-between gap-6 border-b border-slate-200 pb-3">
         <img src={settings.logoDataUrl || logoFull} alt="Efetiva" className="h-12 w-auto object-contain" />
         <div className="text-right text-[9px] leading-snug text-slate-600">
           <p className="text-[11px] font-bold text-[#0B6B3A]">{settings.companyName}</p>
@@ -36,7 +46,7 @@ export function ExamQuotePreview({ quote, settings }: { quote: ExamQuote; settin
           </p>
           {settings.taxId && <p>CNPJ: {formatTaxId(settings.taxId)}</p>}
         </div>
-      </header>
+      </header>}
 
       <div className="mt-6">
         <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#0B6B3A]">Proposta comercial</p>
@@ -241,14 +251,14 @@ export function ExamQuotePreview({ quote, settings }: { quote: ExamQuote; settin
         </div>
       </div>
 
-      <footer className="exam-quote-block mt-8 flex justify-between border-t border-slate-200 pt-2 text-[8px] text-slate-400">
+      {!officialLetterhead && <footer className="exam-quote-block mt-8 flex justify-between border-t border-slate-200 pt-2 text-[8px] text-slate-400">
         <span>
           {settings.companyName}
           {settings.phone ? ` · ${settings.phone}` : ''}
           {settings.email ? ` · ${settings.email}` : ''}
         </span>
         <span>Documento gerado pelo Efetiva OS</span>
-      </footer>
+      </footer>}
     </article>
   )
 }
