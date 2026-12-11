@@ -136,6 +136,33 @@ describe('local exam quote repository', () => {
     expect(getExamQuote(quote.id)?.title).toBe('Proposta revisada')
   })
 
+  it('uses the catalog as a base while preserving negotiated prices per quote', async () => {
+    const catalogBase = listExamCatalogItems().find((item) => item.code === 'EXA-001')!.unitPriceCents
+    const negotiated = await saveExamQuote({
+      ...newQuoteInput(),
+      status: 'issued',
+      client: { ...newQuoteInput().client, legalName: 'Cliente Negociado A' },
+      items: [{ ...newQuoteInput().items[0], unitPriceCents: 4200, quantity: 2, discountCents: 300 }],
+    })
+
+    expect(negotiated.items[0].unitPriceCents).toBe(4200)
+    expect(negotiated.items[0].discountCents).toBe(300)
+    expect(listExamCatalogItems().find((item) => item.code === 'EXA-001')!.unitPriceCents).toBe(catalogBase)
+
+    const revised = await saveExamQuote({
+      ...toSaveInput(negotiated, 'issued'),
+      items: [{ ...negotiated.items[0], unitPriceCents: 3900, discountCents: 100 }],
+      client: { ...negotiated.client, legalName: 'Cliente Negociado B' },
+      revisionReason: 'Preço negociado com novo cliente',
+    })
+
+    expect(revised.items[0].unitPriceCents).toBe(3900)
+    expect(revised.items[0].discountCents).toBe(100)
+    expect(revised.client.legalName).toBe('Cliente Negociado B')
+    expect(listExamQuoteRevisions(negotiated.id)[0].snapshot.items[0].unitPriceCents).toBe(4200)
+    expect(listExamQuoteRevisions(negotiated.id)[0].snapshot.items[0].discountCents).toBe(300)
+  })
+
   it('requires a matching expected version for concurrent edits', async () => {
     const quote = await saveExamQuote(newQuoteInput())
     await expect(

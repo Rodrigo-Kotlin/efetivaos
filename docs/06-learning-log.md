@@ -1156,3 +1156,8 @@ de aprovação precisa ser persistido, auditável e verificado no banco.
 **Aplicação:** A etapa 07 adicionou uma migration corretiva separada, RPC
 administrativa, invalidação por alteração de preço, badges na tela e bloqueio
 defensivo no formulário. A migration original não foi editada nem aplicada.
+
+**Correção na etapa 08:** A regra comercial mostrou que aprovação individual não
+era requisito operacional. O preço-base deve ser copiado para o item do
+orçamento e negociado no próprio documento; a proteção correta é preservar o
+snapshot e bloquear escrita direta fora da RPC, não bloquear a emissão.

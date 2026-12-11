@@ -3,7 +3,6 @@ import * as local from '@/features/exam-quotes/repository/local-repository'
 import * as server from '@/features/exam-quotes/repository/supabase-repository'
 import type {
   ExamCatalogItem,
-  ExamCatalogItemInput,
   ExamQuote,
   ExamQuoteFilters,
   ExamQuoteRevision,
@@ -49,15 +48,10 @@ export async function listExamCatalogItems(options?: { includeInactive?: boolean
 }
 
 export async function saveExamCatalogItem(
-  input: ExamCatalogItemInput,
+  input: Omit<ExamCatalogItem, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
 ): Promise<ExamCatalogItem> {
   requireExamQuoteRepository()
   return useServer ? server.saveExamCatalogItem(input) : local.saveExamCatalogItem(input)
-}
-
-export async function approveExamCatalogItemPrice(id: string): Promise<ExamCatalogItem> {
-  requireExamQuoteRepository()
-  return useServer ? server.approveExamCatalogItemPrice(id) : local.approveExamCatalogItemPrice(id)
 }
 
 export async function listExamQuotes(filters?: ExamQuoteFilters): Promise<ExamQuote[]> {

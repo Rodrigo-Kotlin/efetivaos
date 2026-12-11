@@ -1134,3 +1134,16 @@ referência, foi versionada a migration corretiva
 `20261211000100_add_exam_catalog_price_approval.sql`; ela exige nova validação
 HML e aprovação administrativa dos 14 preços. Relatório:
 `docs/65-efetivaos-orcamentos-exames-07-release-readiness.md`.
+
+---
+
+### Gate EFETIVAOS-ORCAMENTOS-EXAMES-08 - política de preços comerciais
+
+**Status:** PASS_WITH_REVIEW localmente; publicação bloqueada.
+
+A aprovação individual de preço foi removida do frontend, tipos e repositórios.
+O catálogo continua fornecendo o preço-base e o item do orçamento pode ser
+negociado por cliente, com desconto e quantidade. A migration corretiva da
+Etapa 07 foi removida antes de aplicação. Dependências corrigidas na Etapa 07,
+RLS, RPCs, numeração, versões e snapshots foram preservados. Relatório:
+`docs/66-efetivaos-orcamentos-exames-08-pricing-policy.md`.

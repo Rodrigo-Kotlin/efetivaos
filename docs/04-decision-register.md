@@ -1682,10 +1682,10 @@ versionados localmente. Sem mudancas remotas, dados reais, push ou deploy.
 
 ---
 
-## DEC-084 — Preço de exame exige homologação explícita antes da emissão
+## DEC-084 — Preço de exame exige homologação explícita antes da emissão (SUPERSEDED)
 
 **Data:** 2026-12-11
-**Status:** FECHADA localmente; migration corretiva não aplicada; publicação não autorizada.
+**Status:** SUPERSEDED pela regra comercial da Etapa 08; migration corretiva não aplicada.
 
 **Contexto:** O catálogo inicial contém 14 preços e prazos de referência marcados
 como sujeitos a revisão administrativa, mas a migration original os criava ativos
@@ -1703,3 +1703,27 @@ aprovado e manter a autorização no banco, não somente na interface.
 
 **Impacto:** A nova migration requer nova homologação HML, testes RLS com Admin e
 Equipe e aprovação administrativa dos 14 itens antes de qualquer publicação.
+
+---
+
+## DEC-085 — Orçamento pode negociar preço livremente a partir do catálogo-base
+
+**Data:** 2026-12-11
+**Status:** FECHADA localmente; publicação não autorizada.
+
+**Contexto:** A regra de aprovação individual adicionada na Etapa 07 não
+corresponde à operação comercial da Efetiva SST.
+
+**Decisão:** O catálogo permanece como referência de preço-base editável. Ao
+adicionar um exame, o orçamento recebe uma cópia do preço-base; usuários
+internos autorizados podem editar o preço unitário, quantidade, desconto e
+condições sem aprovação administrativa adicional. A alteração não modifica o
+catálogo. A emissão e a revisão continuam passando por `submit_exam_quote`, com
+numeração, versão e snapshots no servidor.
+
+**Motivo:** Permitir negociação por cliente e por proposta sem perder
+rastreabilidade nem permitir escrita direta em proposta emitida.
+
+**Impacto:** A migration corretiva da Etapa 07 é desnecessária e foi removida.
+RLS, ACL, RPCs, guardas de transição e histórico da migration original são
+preservados. Anônimos e usuários sem autorização interna não recebem escrita.

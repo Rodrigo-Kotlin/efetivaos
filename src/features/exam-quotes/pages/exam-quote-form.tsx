@@ -272,13 +272,6 @@ export default function ExamQuoteForm({
       toast.error(first?.message ?? 'Revise os campos obrigatórios antes de salvar.')
       return
     }
-    if (
-      status !== 'draft' &&
-      draft.items.some((item) => item.catalogItemId && !catalog.some((entry) => entry.id === item.catalogItemId && entry.priceApproved))
-    ) {
-      toast.error('Homologue os preços dos exames selecionados antes de emitir uma proposta definitiva.')
-      return
-    }
     try {
       await onSave(input)
     } catch (error) {
