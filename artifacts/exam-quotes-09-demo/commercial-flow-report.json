@@ -1,0 +1,17 @@
+{
+  "commercial_flow": "PASS",
+  "synthetic_data_only": true,
+  "client_selection": "PASS",
+  "catalog_base_prices": "PASS",
+  "negotiated_unit_price": "PASS",
+  "quantities": "PASS",
+  "discounts": "PASS",
+  "totals": "PASS",
+  "commercial_conditions": "PASS",
+  "inline_preview": "PASS",
+  "pdf_download": "PASS",
+  "duplication": "PASS",
+  "issued_revision": "PASS",
+  "catalog_preserved": "PASS",
+  "source_script": "scripts/capture-exam-quotes-02-homologation.mjs"
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\commercial-flow-report.json",
+    "bytes": 489,
+    "sha256": "65C8E3B9A5981BF0F808DC929BE945EA6963740BB257FB40DF037126710D4463"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\manifest.json",
+    "bytes": 4554,
+    "sha256": "8161D8F4A93E872ABCBF05BCBA5DC07946A096FF0910A653C539FEAC7C553904"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\pdf\\A-tabela-unitaria-ORCAMENTO-EXAMES-ORC-EX-2026-0002-TRANSPORTADORA-EXEMPLO-BETA.pdf",
+    "bytes": 29150,
+    "sha256": "AA0E7C4BB770411DD8AB13AEA147BD497635FDF9A23C4965F82556019C2B87FD"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\pdf\\B-quantitativo-ORCAMENTO-EXAMES-ORC-EX-2026-0003-CLINICA-EXEMPLO-GAMA.pdf",
+    "bytes": 31681,
+    "sha256": "1C1EDD09D82A57EC010523E2CFC6D90CA9EB1F1889C7621FE9AC76DC37219FB7"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\responsive-report.json",
+    "bytes": 2385,
+    "sha256": "992205B5B99BC977EB37D3C2F42CFA071F5CFB2BF830C6F220A12F13816CD0FE"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\01-lista-desktop.png",
+    "bytes": 150002,
+    "sha256": "80728242FF3E1B98BABE8461AC07F0028AEEDF67DF66D238CA44B3AACB5A3B6E"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\02-catalogo-desktop.png",
+    "bytes": 134873,
+    "sha256": "C11A54202E8CD3C5F0BE94A34F0228876BA1CD26350841B03B7358A487C97DDC"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\03-configuracoes-desktop.png",
+    "bytes": 112697,
+    "sha256": "3E531332FBB21EDB4860B055BDEB5CE5F1F9FE355A5E6B3AF8E25E8B82C91DB3"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\04-novo-orcamento-desktop.png",
+    "bytes": 137672,
+    "sha256": "9C7DF3E5102B496C9E93143B7E76FA2E326D6663F15BDFCE0796778AB10F5523"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\05-formulario-preenchido-desktop.png",
+    "bytes": 316591,
+    "sha256": "435F491D3B1968C6A67C0455A5E3672803260968BE3803E59974C016C018F131"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\06-previa-inline-desktop.png",
+    "bytes": 146787,
+    "sha256": "CCC6955F97ACA497F156E7FEB3364CB9154DD83964DFBEE9E7F37E6103302040"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\07-previa-pagina-desktop.png",
+    "bytes": 136762,
+    "sha256": "58B4C91252CC30982309255B3295BFF629868E347246475FEE7FC9CA624EA0E9"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\08-historico-rascunho-desktop.png",
+    "bytes": 113853,
+    "sha256": "E06CBB3DE4478B5D97F8EDCEB442C99CE0180EE5223E72A98269580F9C08570F"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\09-historico-emitido-desktop.png",
+    "bytes": 105602,
+    "sha256": "C84E572051DBBB30BB9537D8D82EE527B6941C2843A8A30C33A56214B661A9A0"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\10-lista-tablet.png",
+    "bytes": 92025,
+    "sha256": "2FD1FF5B1DA076930281EA5B6DF6878A257AEF8FF6FAF9503E6BA24F7FF87AA3"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\11-formulario-tablet.png",
+    "bytes": 471910,
+    "sha256": "AF70854052661B12B7C5C3D6CD00618CB3AF290E0E77C4EFCEC5605FBDEC0F9A"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\12-previa-tablet.png",
+    "bytes": 103319,
+    "sha256": "32E50A0EA67380B0ABF0A4517A1B58E8367BAD53D876EA7B7AA56BA07CE3BC2B"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\13-lista-mobile.png",
+    "bytes": 39527,
+    "sha256": "4E9CC5B34DB9812E697C7CC7C14EEB47E5371562CD518CC71E2ED0D83B287627"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\14-formulario-mobile.png",
+    "bytes": 221970,
+    "sha256": "F10E6C2FB3465E80D9A82B8633A42DFFE8AE992E35EA7AFC1D0072AD05BCF196"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\15-previa-mobile.png",
+    "bytes": 47873,
+    "sha256": "B4A830BA519730591C78E1031D03468FB2AFE32E21FC300194A8B8AF07B39C7F"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\16-revisao-emitida-desktop.png",
+    "bytes": 104745,
+    "sha256": "6074C843873DEFFB7727E5B7D2A82DB24009495BFAC879BE80B691ABECB84FAC"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\17-rascunho-editado-desktop.png",
+    "bytes": 340460,
+    "sha256": "3FA22924A19635A63FE3B0ED7D1BB3355F15241FB50D693A389F02B528DEF2F8"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\previa-A-tabela-unitaria.png",
+    "bytes": 194999,
+    "sha256": "35D3332894A7968F75E27B1329FC96D4D56E1764B9486E4E0BE2FB7EDBDE29B0"
+  },
+  {
+    "path": "artifacts\\exam-quotes-09-demo\\screens\\previa-B-quantitativo.png",
+    "bytes": 225031,
+    "sha256": "D4F75E5375514028F50F18FC90580547B47AE672C4EA1834C15D907AA9B98DDA"
+  }
+]
