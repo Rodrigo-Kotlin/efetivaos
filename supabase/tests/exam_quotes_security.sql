@@ -172,10 +172,9 @@ select exam_quote_test.assert_raises(
   '42501',
   'outsider must not create quotes'
 );
-select exam_quote_test.assert_raises(
-  'select count(*) from public.exam_quotes',
-  '42501',
-  'outsider must not read quotes'
+select exam_quote_test.assert_true(
+  (select count(*) = 0 from public.exam_quotes),
+  'outsider must not see quote rows through RLS'
 );
 
 -- ---------------------------------------------------------------------------
@@ -299,7 +298,7 @@ select exam_quote_test.assert_true(
   'issuing a draft must preserve version 1 and set status issued'
 );
 select exam_quote_test.assert_true(
-  (select number = c.number and number_sequence = c.number_sequence
+  (select q.number = c.number and q.number_sequence = c.number_sequence
      from public.exam_quotes q, created_quote c
     where q.id = c.id),
   'issuing must not change the server-assigned number'
@@ -441,10 +440,13 @@ select exam_quote_test.assert_true(
   (select count(*) >= 1 from public.exam_quotes),
   'equipe must read quotes'
 );
-select exam_quote_test.assert_raises(
-  $$update public.exam_quote_settings set company_name = 'Forjado' where id = 'default'$$,
-  '42501',
-  'equipe must not update institutional settings'
+update public.exam_quote_settings
+set company_name = 'Forjado'
+where id = 'default';
+
+select exam_quote_test.assert_true(
+  (select company_name <> 'Forjado' from public.exam_quote_settings where id = 'default'),
+  'equipe must not alter institutional settings through RLS'
 );
 
 -- ---------------------------------------------------------------------------
