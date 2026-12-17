@@ -26,6 +26,12 @@ const ExamQuotePreviewPage = lazy(() => import('@/features/exam-quotes/pages/exa
 const ExamQuoteHistoryPage = lazy(() => import('@/features/exam-quotes/pages/exam-quote-history-page'))
 const ExamCatalogPage = lazy(() => import('@/features/exam-quotes/pages/exam-catalog-page'))
 const ExamQuoteSettingsPage = lazy(() => import('@/features/exam-quotes/pages/exam-quote-settings-page'))
+const EngineeringDashboardPage = lazy(() => import('@/features/engineering-quotes/pages/engineering-dashboard-page'))
+const EngineeringProposalsPage = lazy(() => import('@/features/engineering-quotes/pages/engineering-proposals-page'))
+const EngineeringProposalEditorPage = lazy(() => import('@/features/engineering-quotes/pages/engineering-proposal-editor-page'))
+const EngineeringServicesPage = lazy(() => import('@/features/engineering-quotes/pages/engineering-services-page'))
+const EngineeringTemplatesPage = lazy(() => import('@/features/engineering-quotes/pages/engineering-templates-page'))
+const EngineeringSettingsPage = lazy(() => import('@/features/engineering-quotes/pages/engineering-settings-page'))
 const FinancePage = lazy(() => import('@/features/finance/pages/finance-page'))
 const FinanceDashboardPage = lazy(() => import('@/features/finance/pages/finance-dashboard-page'))
 const ChartAccountsPage = lazy(() => import('@/features/finance/pages/chart-accounts-page'))
@@ -85,6 +91,13 @@ export const router = createBrowserRouter([
           { path: 'comercial/orcamentos-exames/:quoteId', element: pending(<ExamQuoteEditorPage />) },
           { path: 'comercial/orcamentos-exames/:quoteId/previa', element: pending(<ExamQuotePreviewPage />) },
           { path: 'comercial/orcamentos-exames/:quoteId/historico', element: pending(<ExamQuoteHistoryPage />) },
+          { path: 'engenharia', element: pending(<EngineeringDashboardPage />) },
+          { path: 'engenharia/propostas', element: pending(<EngineeringProposalsPage />) },
+          { path: 'engenharia/propostas/nova', element: pending(<EngineeringProposalEditorPage />) },
+          { path: 'engenharia/propostas/:id', element: pending(<EngineeringProposalEditorPage />) },
+          { path: 'engenharia/servicos', element: pending(<EngineeringServicesPage />) },
+          { path: 'engenharia/modelos', element: pending(<EngineeringTemplatesPage />) },
+          { path: 'engenharia/configuracoes', element: pending(<EngineeringSettingsPage />) },
           { path: 'connect', element: <Navigate to="/" replace /> },
           { path: 'connect/:organizationId', element: <Navigate to="/" replace /> },
           { path: 'finance', element: pending(<FinanceDashboardPage />) },

@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { Building2, ChevronDown, ChevronLeft, ChevronRight, CircleDollarSign, ClipboardList, ContactRound, House, LibraryBig, ListTree, LogOut, Menu, Scale, Search, Settings, Tag, Tags, UsersRound, X, ArrowLeftRight, TrendingUp, BarChart3, FileText, Warehouse, PieChart, Receipt, CreditCard, type LucideIcon } from 'lucide-react'
+import { Activity, Building2, ChevronDown, ChevronLeft, ChevronRight, CircleDollarSign, ClipboardList, ContactRound, FileText, House, LibraryBig, ListTree, LogOut, Menu, Scale, Search, Settings, Tag, Tags, UsersRound, X, ArrowLeftRight, TrendingUp, BarChart3, Warehouse, PieChart, Receipt, CreditCard, type LucideIcon } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
@@ -57,6 +57,17 @@ const navigationGroups: NavigationGroup[] = [
       { to: '/crm', label: 'CRM', icon: ContactRound, end: true },
       { to: '/crm/clients', label: 'Clientes', icon: UsersRound },
       { to: '/comercial/orcamentos-exames', label: 'Orçamentos de Exames', icon: FileText },
+    ],
+  },
+  {
+    id: 'engenharia',
+    label: 'Engenharia SST',
+    items: [
+      { to: '/engenharia', label: 'Visão Geral', icon: Activity, end: true },
+      { to: '/engenharia/propostas', label: 'Propostas Comerciais', icon: FileText },
+      { to: '/engenharia/servicos', label: 'Catálogo de Serviços', icon: LibraryBig },
+      { to: '/engenharia/modelos', label: 'Modelos de Propostas', icon: ClipboardList },
+      { to: '/engenharia/configuracoes', label: 'Configurações', icon: Settings },
     ],
   },
   {
