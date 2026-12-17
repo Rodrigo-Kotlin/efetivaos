@@ -6,8 +6,10 @@ import type { TechnicalSection } from '../technical/types'
 import type { EngineeringRevisionRow, EngineeringProposalItemRow, EngineeringProposalSectionRow, EngineeringProposalRow, EngineeringServiceCategoryRow, EngineeringServiceRow, Json } from '@/types/database'
 import type { EngineeringProposalDraftInput, EngineeringProposalRecord, EngineeringRepository, EngineeringRevision, SaveEngineeringCategoryInput, SaveEngineeringServiceInput } from './types'
 import type { EngineeringCatalogCategory, EngineeringService, PricingMode } from '../types'
+import { ENGINEERING_SCHEMA_UNAVAILABLE_MESSAGE, isEngineeringSchemaUnavailableError } from './availability'
 
 export function friendly(error: { message?: string; code?: string }, action: string): Error {
+  if (isEngineeringSchemaUnavailableError(error)) return new Error(ENGINEERING_SCHEMA_UNAVAILABLE_MESSAGE)
   if (error.code === '40001' || error.message?.includes('40001')) return new Error('A proposta foi alterada em outra tela. Recarregue antes de salvar.')
   if (error.code === '42501') return new Error('Você não tem permissão para executar esta operação nesta proposta.')
   if (error.message?.toLowerCase().includes('fetch')) return new Error('Falha de conexão. Verifique sua rede e tente novamente.')
@@ -15,6 +17,7 @@ export function friendly(error: { message?: string; code?: string }, action: str
 }
 
 function catalogFriendly(error: { message?: string; code?: string }, action: string): Error {
+  if (isEngineeringSchemaUnavailableError(error)) return new Error(ENGINEERING_SCHEMA_UNAVAILABLE_MESSAGE)
   if (error.code === '40001' || error.message?.includes('engineering_catalog_revision_conflict')) {
     return new Error('O catálogo foi alterado em outra tela. Recarregue os dados antes de salvar novamente.')
   }

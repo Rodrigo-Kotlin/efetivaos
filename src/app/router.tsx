@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { LoadingScreen } from '@/components/shared/loading-screen'
+import { EngineeringAvailabilityGate } from '@/features/engineering-quotes/components/engineering-availability-gate'
 import { AdminRoute, ProtectedRoute } from '@/features/auth/protected-route'
 
 const AppShell = lazy(() => import('@/app/app-shell'))
@@ -91,13 +92,18 @@ export const router = createBrowserRouter([
           { path: 'comercial/orcamentos-exames/:quoteId', element: pending(<ExamQuoteEditorPage />) },
           { path: 'comercial/orcamentos-exames/:quoteId/previa', element: pending(<ExamQuotePreviewPage />) },
           { path: 'comercial/orcamentos-exames/:quoteId/historico', element: pending(<ExamQuoteHistoryPage />) },
-          { path: 'engenharia', element: pending(<EngineeringDashboardPage />) },
-          { path: 'engenharia/propostas', element: pending(<EngineeringProposalsPage />) },
-          { path: 'engenharia/propostas/nova', element: pending(<EngineeringProposalEditorPage />) },
-          { path: 'engenharia/propostas/:id', element: pending(<EngineeringProposalEditorPage />) },
-          { path: 'engenharia/servicos', element: pending(<EngineeringServicesPage />) },
-          { path: 'engenharia/modelos', element: pending(<EngineeringTemplatesPage />) },
-          { path: 'engenharia/configuracoes', element: pending(<EngineeringSettingsPage />) },
+          {
+            element: <EngineeringAvailabilityGate />,
+            children: [
+              { path: 'engenharia', element: pending(<EngineeringDashboardPage />) },
+              { path: 'engenharia/propostas', element: pending(<EngineeringProposalsPage />) },
+              { path: 'engenharia/propostas/nova', element: pending(<EngineeringProposalEditorPage />) },
+              { path: 'engenharia/propostas/:id', element: pending(<EngineeringProposalEditorPage />) },
+              { path: 'engenharia/servicos', element: pending(<EngineeringServicesPage />) },
+              { path: 'engenharia/modelos', element: pending(<EngineeringTemplatesPage />) },
+              { path: 'engenharia/configuracoes', element: pending(<EngineeringSettingsPage />) },
+            ],
+          },
           { path: 'connect', element: <Navigate to="/" replace /> },
           { path: 'connect/:organizationId', element: <Navigate to="/" replace /> },
           { path: 'finance', element: pending(<FinanceDashboardPage />) },
