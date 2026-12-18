@@ -179,6 +179,13 @@ describe('legacy Connect URLs through the production route tree', () => {
 })
 
 describe('preserved application navigation', () => {
+  it('protects Engineering routes with the shared EfetivaOS session before checking its schema', async () => {
+    const { router } = renderApplication('/engenharia', anonymous)
+    expect(await screen.findByRole('heading', { name: 'Acesse o Efetiva OS' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/login')
+    expect(mocks.from).not.toHaveBeenCalled()
+  })
+
   it.each([
     ['/crm', 'CRM — rota preservada'],
     ['/crm/clients', 'Clientes — rota preservada'],

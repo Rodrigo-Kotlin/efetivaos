@@ -1727,3 +1727,38 @@ rastreabilidade nem permitir escrita direta em proposta emitida.
 **Impacto:** A migration corretiva da Etapa 07 é desnecessária e foi removida.
 RLS, ACL, RPCs, guardas de transição e histórico da migration original são
 preservados. Anônimos e usuários sem autorização interna não recebem escrita.
+
+---
+
+## DEC-086 — Engenharia SST como módulo nativo com Supabase compartilhado
+
+**Data:** 2026-12-17
+**Status:** FECHADA para implementação local; revisão e publicação pendentes.
+
+**Contexto:** A Engenharia SST foi incorporada como módulo interno do EfetivaOS,
+mas sua seleção de repositório limitava a persistência ao project ref da HML.
+O EfetivaOS já possui cliente Supabase, Auth, sessão, perfis e papéis
+compartilhados.
+
+**Decisão:** A Engenharia usará exclusivamente a instância `supabase` de
+`src/lib/supabase.ts` e a sessão/perfil providos pelo Auth existente. O modo
+operacional decorre somente da configuração pública e validada da aplicação;
+não há pin de project ref nem seleção por URL/usuário. `local-demo` exige
+seleção explícita em desenvolvimento sem configuração Supabase válida; sem
+configuração operacional, o módulo fica indisponível e não usa fixtures. As
+rotas seguem protegidas pelo `ProtectedRoute` compartilhado e uma barreira
+read-only valida a disponibilidade das tabelas antes de renderizar o módulo.
+RLS e as RPCs existentes permanecem responsáveis pela autorização/escrita.
+
+**Motivo:** Manter homologação e produção na mesma arquitetura de aplicação,
+com projetos separados por configuração do ambiente, sem credenciais paralelas,
+fallback fictício operacional ou troca insegura do destino.
+
+**Impacto:** Uma chave pública inválida ou com papel `service_role` não habilita
+o cliente compartilhado. A ausência de tabelas bloqueia as rotas da Engenharia
+com aviso amigável; RPCs ausentes são tratados como schema indisponível sem
+serem executados como sondagem. Os controles ainda não persistidos de
+Configurações e os modelos-base locais permanecem explicitamente identificados.
+As três migrations reconciliadas não são executadas nesta etapa. A integração
+continua dependente da aprovação do PR, validação PostgreSQL/RLS e plano
+independente de rollout.

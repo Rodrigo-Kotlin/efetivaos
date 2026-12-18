@@ -91,6 +91,21 @@ describe('AppShell sidebar', () => {
     expect(document.querySelector('a[href^="/connect"]')).toBeNull()
   })
 
+  it.each(['admin', 'equipe'] as const)('shows Engineering SST navigation to authorized internal %s users', async (role) => {
+    setupAuth(role)
+    renderShell('/')
+    const user = userEvent.setup()
+
+    const engineeringGroup = screen.getByRole('button', { name: 'Engenharia SST' })
+    expect(engineeringGroup).toHaveAttribute('aria-expanded', 'false')
+    await user.click(engineeringGroup)
+
+    expect(screen.getByRole('link', { name: 'Propostas Comerciais' })).toHaveAttribute('href', '/engenharia/propostas')
+    expect(screen.getByRole('link', { name: 'Catálogo de Serviços' })).toHaveAttribute('href', '/engenharia/servicos')
+    expect(screen.getByRole('link', { name: 'Modelos de Propostas' })).toHaveAttribute('href', '/engenharia/modelos')
+    expect(screen.getByRole('link', { name: 'Configurações' })).toHaveAttribute('href', '/engenharia/configuracoes')
+  })
+
   it('keeps finance and dashboard navigation without Connect queries', async () => {
     setupAuth()
     renderShell('/finance')

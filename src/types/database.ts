@@ -9,6 +9,125 @@ type AuditFields = {
 
 type FinanceAuditFields = AuditFields
 
+export type EngineeringProposalRow = AuditFields & {
+  id: string
+  proposal_number: string | null
+  proposal_year: number
+  number_sequence: number | null
+  client_id: string | null
+  client_name_snapshot: string
+  template_id: string | null
+  template_version_id: string | null
+  proposal_kind: 'objective' | 'detailed' | 'training' | 'recurring'
+  status: 'draft' | 'ready' | 'issued' | 'accepted' | 'rejected' | 'cancelled'
+  title: string
+  objective: string | null
+  currency: 'BRL'
+  current_revision: number
+  expected_updated_at: string
+  render_document_json: Json | null
+  commercial_adjustment_json: Json
+  commercial_expenses_json: Json
+  commercial_tax_json: Json
+  commercial_installments_json: Json
+  issued_at: string | null
+  valid_until: string | null
+  owner_id: string
+}
+
+export type EngineeringServiceRow = AuditFields & {
+  id: string
+  category_id: string
+  code: string
+  name: string
+  short_description: string | null
+  technical_description: string | null
+  default_unit: string
+  default_pricing_mode: string
+  active: boolean
+  sort_order: number
+  revision: number
+}
+
+export type EngineeringServiceCategoryRow = AuditFields & {
+  id: string
+  code: string
+  name: string
+  description: string | null
+  active: boolean
+  sort_order: number
+  revision: number
+}
+
+export type EngineeringCatalogAuditEventRow = {
+  id: string
+  entity_type: 'category' | 'service'
+  entity_id: string
+  operation: 'created' | 'updated' | 'activated' | 'deactivated'
+  actor_id: string
+  occurred_at: string
+  changed_fields: string[]
+  before_data: Json | null
+  after_data: Json
+}
+
+export type EngineeringRevisionRow = {
+  id: string
+  proposal_id: string
+  revision_number: number
+  reason: string
+  status: string
+  snapshot_json: Json
+  snapshot_hash: string
+  created_by: string
+  created_at: string
+  published_at: string | null
+  pdf_asset_path: string | null
+  pdf_hash: string | null
+}
+
+export type EngineeringProposalItemRow = AuditFields & {
+  id: string
+  proposal_id: string
+  sort_order: number
+  service_id: string | null
+  description_snapshot: string
+  category_snapshot: string | null
+  pricing_mode: 'fixed' | 'quantity_unit' | 'per_participant' | 'per_group' | 'project_global' | 'implementation_recurring'
+  quantity: number | string
+  unit_label: string
+  unit_price: number | string
+  global_price: number | string
+  implementation_price: number | string
+  recurring_price: number | string
+  recurring_period: number
+  extra_employee_price: number | string
+  franchise_employees: number
+  estimated_employees: number
+  discount_amount: number | string
+  included_flag: boolean
+  internal_note: string | null
+  commercial_note: string | null
+}
+
+export type EngineeringProposalSectionRow = AuditFields & {
+  id: string
+  proposal_id: string
+  section_key: string
+  title: string
+  content_json: Json
+  sort_order: number
+  visibility: boolean
+  source_template_version_id: string | null
+}
+
+type EngineeringTable<Row> = {
+  Row: Row
+  Insert: Partial<Row>
+  Update: Partial<Row>
+  Relationships: []
+}
+
 export type Profile = AuditFields & {
   id: string
   full_name: string | null
@@ -994,6 +1113,18 @@ export type Database = {
         }
         Relationships: []
       }
+      engineering_proposals: EngineeringTable<EngineeringProposalRow>
+      engineering_services: EngineeringTable<EngineeringServiceRow>
+      engineering_service_categories: EngineeringTable<EngineeringServiceCategoryRow>
+      engineering_catalog_audit_events: {
+        Row: EngineeringCatalogAuditEventRow
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      engineering_proposal_revisions: EngineeringTable<EngineeringRevisionRow>
+      engineering_proposal_items: EngineeringTable<EngineeringProposalItemRow>
+      engineering_proposal_sections: EngineeringTable<EngineeringProposalSectionRow>
       connect_organizations: {
         Row: ConnectOrganization
         Insert: {
@@ -2027,6 +2158,60 @@ code?: string
       }
     }
     Functions: {
+      save_engineering_proposal_draft: {
+        Args: { p_proposal_id: string | null; p_expected_updated_at: string | null; p_payload: Json }
+        Returns: EngineeringProposalRow
+      }
+      publish_engineering_proposal_revision: {
+        Args: { p_proposal_id: string; p_expected_updated_at: string | null; p_reason: string }
+        Returns: EngineeringProposalRow
+      }
+      duplicate_engineering_proposal: {
+        Args: { p_proposal_id: string }
+        Returns: EngineeringProposalRow
+      }
+      revise_engineering_proposal: {
+        Args: { p_proposal_id: string; p_reason: string }
+        Returns: EngineeringProposalRow
+      }
+      cancel_engineering_proposal_draft: {
+        Args: { p_proposal_id: string; p_reason: string }
+        Returns: EngineeringProposalRow
+      }
+      engineering_catalog_save_category: {
+        Args: {
+          p_category_id: string | null
+          p_expected_revision: number | null
+          p_code: string
+          p_name: string
+          p_description: string | null
+          p_sort_order: number
+        }
+        Returns: EngineeringServiceCategoryRow
+      }
+      engineering_catalog_set_category_active: {
+        Args: { p_category_id: string; p_active: boolean; p_expected_revision: number }
+        Returns: EngineeringServiceCategoryRow
+      }
+      engineering_catalog_save_service: {
+        Args: {
+          p_service_id: string | null
+          p_expected_revision: number | null
+          p_category_id: string
+          p_code: string
+          p_name: string
+          p_short_description: string | null
+          p_technical_description: string | null
+          p_default_unit: string
+          p_default_pricing_mode: string
+          p_sort_order: number
+        }
+        Returns: EngineeringServiceRow
+      }
+      engineering_catalog_set_service_active: {
+        Args: { p_service_id: string; p_active: boolean; p_expected_revision: number }
+        Returns: EngineeringServiceRow
+      }
       save_client_contact: {
         Args: {
           p_contact_id: string | null

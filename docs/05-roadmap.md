@@ -1147,3 +1147,15 @@ negociado por cliente, com desconto e quantidade. A migration corretiva da
 Etapa 07 foi removida antes de aplicação. Dependências corrigidas na Etapa 07,
 RLS, RPCs, numeração, versões e snapshots foram preservados. Relatório:
 `docs/66-efetivaos-orcamentos-exames-08-pricing-policy.md`.
+
+### Engenharia SST — ENG_NATIVE_INTEGRATION_16
+
+**Status:** Implementação local concluída; revisão/integração e rollout pendentes.
+
+DEC-086 integra o módulo ao cliente Supabase/Auth compartilhado, remove o pin da
+HML e bloqueia as rotas se configuração ou schema necessário não estiver
+operacional. O dashboard consulta o repositório e os conteúdos estáticos são
+identificados. Alterações estão somente na worktree candidata; PR #1 não foi
+atualizado. Merge pode acionar Cloudflare Pages automaticamente, portanto
+publicação exige gate separado. Não executar migrations nem integrar à Production
+sem autorização específica. Relatório: `docs/engenharia/27-native-shared-integration.md`.
